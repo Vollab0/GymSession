@@ -1,0 +1,13 @@
+# clé de signature : ne jamais la publier
+*.jks
+*.keystore
+motdepasse.txt
+Cle*
+
+android/assets/
+android/out/
+*.apk
+*.idsig
+tests/sortie/
+tests/*.csv
+__pycache__/
