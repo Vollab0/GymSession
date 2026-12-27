@@ -1,11 +1,11 @@
 # Mémoire du projet GymSession
 
-À lire avant toute modification, par une IA ou un humain. L'app Android s'appelle « Séances » sur le téléphone et sert à noter ses séances de sport en cliquant plutôt qu'en écrivant. Le README, en anglais, s'adresse au public.
+À lire avant toute modification, par une IA ou un humain. L'app Android « Gym Session » sert à noter ses séances de sport en cliquant plutôt qu'en écrivant. Le README, en anglais, s'adresse au public.
 
 ## Principes à respecter
 
 - Le moins d'appuis et de saisie clavier possible. Seule la création d'un exercice demande d'écrire.
-- Interface sobre, moderne, intuitive, en français, avec thème sombre et clair selon le téléphone.
+- Interface sobre, moderne, intuitive, avec thème sombre et clair selon le téléphone.
 - Les séances des utilisateurs ne doivent jamais être perdues lors d'une mise à jour.
 - Le dépôt est public : jamais de clé de signature, de mot de passe ni de séances personnelles dedans. Les exemples viennent de `tests/exemple.json`.
 
@@ -13,6 +13,7 @@
 
 - `app/` : toute l'interface, en HTML, CSS et JavaScript, sans framework ni dépendance.
   - `data.js` : liste des exercices, réglages de poids.
+  - `i18n.js` : tous les textes, groupes musculaires et noms d'exercices, en 6 langues (fr, en, es, de, it, pt).
   - `app.js` : écrans, gestes, export et import CSV.
   - `style.css`, `archivo.woff2` (police Archivo).
 - `android/` : enveloppe native minimale (une activité Java avec une WebView), sans Gradle ni AndroidX.
@@ -20,6 +21,13 @@
 - `tests/` : tests Playwright (Python) et `captures.py`, qui refait les captures du README.
 
 `app/index.html` s'ouvre directement dans un navigateur pour essayer l'interface.
+
+## Langues
+
+- Aucun texte visible en dur dans `app.js` : tout passe par `t('clé', {variables})`.
+- Un nouvel exercice s'ajoute dans `data.js` (nom français) et dans `NAMES` (les 5 autres langues). Ne jamais changer un identifiant existant : les séances enregistrées s'y réfèrent.
+- `db.lang` vide : langue du téléphone, anglais si elle n'est pas proposée.
+- `tests/4_langues.py` signale les traductions manquantes et les textes qui débordent.
 
 ## Lien entre l'interface et Android
 
@@ -32,7 +40,7 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 
 ## Données
 
-`{sessions, custom}`
+`{sessions, custom, lang}`
 
 - Séance : `{id, d: 'AAAA-MM-JJ', t: 'push'|'pull'|'legs'|'cardio', x: [...], at}`
 - Musculation : `{ex, s: [{r: reps, w: kg}], f}`. Cardio : `{ex, min, km, f}`.
@@ -43,6 +51,8 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 
 Séparateur `;`, une ligne par série, colonnes :
 `seance;date;type;exercice;categorie;poids_compte;serie;repetitions;poids_kg;duree_min;distance_km;ressenti`
+
+En-têtes toujours en français, valeurs dans la langue de l'app. L'import reconnaît les valeurs des 6 langues.
 
 Une séance déjà présente (même identifiant ou même contenu) est ignorée à l'import, pas mise à jour.
 
@@ -59,7 +69,7 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 ## Lancer les tests
 
     pip install playwright && playwright install chromium
-    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py
+    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py && python3 4_langues.py
 
 `2_import_apk.py` utilise des fichiers créés par `1_csv.py`. Ces tests simulent la partie Android ; l'APK se vérifie sur un téléphone.
 

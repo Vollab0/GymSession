@@ -1,10 +1,10 @@
 const TYPES={push:'Push',pull:'Pull',legs:'Legs',cardio:'Cardio'};
 // matériel : pas de la règle, saut des boutons, maximum, précision affichée
 const EQ={
- haltere:{step:1,jump:2,max:80,unit:'par haltère',maj:10,start:10},
- cote:{step:1.25,jump:2.5,max:150,unit:'par côté',maj:8,start:10},
- total:{step:1,jump:5,max:300,unit:'',maj:10,start:20},
- corps:{step:1,jump:5,max:100,unit:'de lest',maj:10,start:0}};
+ haltere:{step:1,jump:2,max:80,maj:10,start:10},
+ cote:{step:1.25,jump:2.5,max:150,maj:8,start:10},
+ total:{step:1,jump:5,max:300,maj:10,start:20},
+ corps:{step:1,jump:5,max:100,maj:10,start:0}};
 const CAT=[];
 const add=(t,g,list)=>list.trim().split('\n').forEach(l=>{const[id,n,e]=l.trim().split('|');CAT.push({id,n,e:e||'total',t,g})});
 add('push','Pectoraux',`dc-barre|Développé couché barre|cote

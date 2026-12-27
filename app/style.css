@@ -123,3 +123,7 @@ svg{display:block}
 .sel .row[aria-checked=true]{background:var(--surface)}
 .enter .ck{animation:pop .2s cubic-bezier(.2,.9,.3,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
 .cnt{flex:1;font-size:26px;line-height:37px}.allb{min-height:48px;font-weight:600;color:var(--mute)}
+.opt span small{display:block}.opt>svg{flex:none}
+@media (max-width:385px){.filters{gap:2px}.filters button{padding:0 11px}}
+.sheet .foot{position:sticky;bottom:0;background:var(--bg)}
+.act>svg{flex:none}

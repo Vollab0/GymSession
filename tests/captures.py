@@ -2,7 +2,7 @@
 import asyncio,pathlib
 from playwright.async_api import async_playwright
 ICI=pathlib.Path(__file__).resolve().parent
-INIT='if(!localStorage.getItem("seances-v1"))localStorage.setItem("seances-v1",JSON.stringify('+(ICI/'exemple.json').read_text()+'))'
+INIT='if(!localStorage.getItem("seances-v1"))localStorage.setItem("seances-v1",JSON.stringify('+(ICI/'exemple.json').read_text().replace('{','{"lang":"en",',1)+'))'
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
@@ -16,5 +16,6 @@ async def main():
     await g.tap('#add');await g.tap('#layer [data-e=di-halt]');await cap(g,'log-exercise');await g.tap('#go')
     await g.evaluate("appBack()");await g.tap('#mode');await cap(g,'calendar');await g.tap('#mode')
     await g.evaluate("sel=new Set(['s6','s4']);render()");await cap(g,'select')
+    await g.evaluate("sel=null;stack=[{v:'home'},{v:'lang'}];render()");await cap(g,'languages')
     await cap(await page('light'),'home-light');await b.close()
 asyncio.run(main())

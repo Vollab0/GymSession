@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 1.3, Android 8 or later, about 140 KB). The interface is in **French**.
+(version 1.4, Android 8 or later, about 150 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -34,6 +34,7 @@ to type is the name of an exercise that is not in the list yet.
 - **List and calendar views**, with a filter by type of session.
 - **Swipe left to delete, long press to select several sessions**, with an undo button each time.
 - **CSV export and import**, to back up your sessions or open them in Excel or Google Sheets.
+- **Six languages**, exercise names included. The app follows the phone's language, or the one you choose in the settings.
 - **Light and dark themes**, following the phone.
 
 <p>
@@ -41,6 +42,7 @@ to type is the name of an exercise that is not in the list yet.
   <img src="docs/screenshots/calendar.png" alt="Calendar view, one color per type of session" width="200">
   <img src="docs/screenshots/select.png" alt="Selecting several sessions to delete them" width="200">
   <img src="docs/screenshots/home-light.png" alt="Home in the light theme" width="200">
+  <img src="docs/screenshots/languages.png" alt="Language settings: phone language or one of six languages" width="200">
 </p>
 
 *The sessions in the screenshots are sample data.*
@@ -56,11 +58,12 @@ to type is the name of an exercise that is not in the list yet.
 
 ## CSV format
 
-One line per set, separated by semicolons:
+One line per set, separated by semicolons. The column names are always in French; the values are in the language of the app,
+and a file exported in one language can be imported in any other:
 
 ```csv
 seance;date;type;exercice;categorie;poids_compte;serie;repetitions;poids_kg;duree_min;distance_km;ressenti
-s1;2026-12-08;Push;Développé couché barre;Push;par côté;1;8;20;;;Bon poids
+s1;2026-12-08;Push;Barbell bench press;Push;per side;1;8;20;;;Right weight
 ```
 
 Only `date`, `type` and `exercice` are required as columns, along with the reps (or the duration for cardio), so a file
@@ -73,7 +76,7 @@ can also be written by hand. The app shows what it found before importing and sk
 | [`app/`](app/) | The whole interface in plain HTML, CSS and JavaScript: no framework, no dependency |
 | [`android/`](android/) | A single Java activity: WebView, storage, file picker, back button |
 | [`android/build.sh`](android/build.sh) | Builds and signs the APK with the Android SDK tools alone, without Gradle |
-| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures |
+| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations |
 
 To try the interface without a phone, open `app/index.html` in a browser.
 
@@ -91,7 +94,8 @@ yourself cannot be installed over an official one: export your sessions, uninsta
 
 ## Known limitations
 
-- The interface is in French only.
+- The translations were written by an AI and have not been reviewed by native speakers.
+- Weights are in kilograms only.
 - Importing never updates a session that is already in the app, even if it was edited in the CSV file.
 - The automated tests run in a desktop browser and simulate the Android side, which is checked by hand on a phone.
 
