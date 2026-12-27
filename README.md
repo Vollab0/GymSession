@@ -3,8 +3,8 @@
 **GymSession** is an Android app for logging gym sessions **by tapping instead of typing**. Pick the exercise,
 the sets, the reps and the weight; next time, everything is already filled in.
 
-**[⬇ Download the APK](https://github.com/Vollab0/GymSession/releases/latest/download/GymSession.apk)**
-(Android 8 or later, about 140 KB). The interface is in **French**.
+**[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
+(version 1.3, Android 8 or later, about 140 KB). The interface is in **French**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -47,7 +47,7 @@ to type is the name of an exercise that is not in the list yet.
 
 ## Install
 
-1. On your phone, download [`GymSession.apk`](https://github.com/Vollab0/GymSession/releases/latest/download/GymSession.apk).
+1. On your phone, download [`GymSession.apk`](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk).
 2. Open it and allow your browser to install apps when Android asks. Play Protect may show a warning,
    because the app is not on the Play Store.
 3. To update, install the new version over the old one: your sessions are kept.
@@ -86,7 +86,7 @@ keytool -genkeypair -keystore my-key.jks -storetype PKCS12 -alias app -keyalg RS
 ANDROID_HOME=/path/to/sdk KEYSTORE=$PWD/my-key.jks KEYPASS=your-password android/build.sh
 ```
 
-The result is `android/GymSession.apk`. The key that signs the releases is not in the repository, so a version you build
+The result is `android/GymSession.apk`. The key that signs the official APK is not in the repository, so a version you build
 yourself cannot be installed over an official one: export your sessions, uninstall, then import them.
 
 ## Known limitations

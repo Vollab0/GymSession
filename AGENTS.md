@@ -16,6 +16,7 @@
   - `app.js` : écrans, gestes, export et import CSV.
   - `style.css`, `archivo.woff2` (police Archivo).
 - `android/` : enveloppe native minimale (une activité Java avec une WebView), sans Gradle ni AndroidX.
+- `download/` : dernier APK signé, celui que les gens téléchargent.
 - `tests/` : tests Playwright (Python) et `captures.py`, qui refait les captures du README.
 
 `app/index.html` s'ouvre directement dans un navigateur pour essayer l'interface.
@@ -67,4 +68,4 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 1. Lancer les tests, puis augmenter la version dans le manifeste.
 2. Si l'interface a changé, lancer `python3 tests/captures.py`.
 3. Construire et signer l'APK.
-4. Créer une release GitHub `vX.Y` et y joindre l'APK sous le nom exact `GymSession.apk` : le lien de téléchargement du README en dépend.
+4. Copier l'APK dans `download/GymSession.apk` (le lien du README pointe dessus) et mettre à jour le numéro de version dans le README.
