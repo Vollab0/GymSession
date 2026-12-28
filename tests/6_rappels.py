@@ -36,6 +36,6 @@ async def main():
         o=await g.evaluate("[...document.querySelectorAll('#layer .cta,#layer .rf button,#layer .pro')].filter(e=>{const r=document.createRange();r.selectNodeContents(e);return e.scrollWidth>e.clientWidth+1||new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size>1}).map(e=>e.textContent)")
         if o: print('déborde',l,v,o)
     g=await page({**EX,'lang':'fr'});print('widgets:',await g.evaluate("[wd.s.length,wd.next.t,wd.next.x.length,wd.sn||wd.next.sn,wd.wn,wd.wd.join('')]"))
-    for w in ('recap','add','home','legs'): await g.evaluate("w=>{Android.lance=w;onLaunch()}",w);print('  ouverture',w,'->',await g.evaluate('cur().v+" "+mode'))
+    for w in ('recap','recap30','add','home','legs'): await g.evaluate("w=>{Android.lance=w;onLaunch()}",w);print('  ouverture',w,'->',await g.evaluate('cur().v+" "+mode'))
     print('erreurs JS:',err);await b.close()
 asyncio.run(main())

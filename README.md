@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 1.7, Android 8 or later, about 420 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+(version 1.8, Android 8 or later, about 420 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -33,7 +33,7 @@ to type is the name of an exercise that is not in the list yet.
 - **Suggested sessions**: the app picks the type of session you have left aside the longest and builds it from your usual exercises
   and your last weights. One tap adds it for today.
 - **Reminders** (off by default): a notification after 1 to 4 days without a session, at the time you choose. Tap it to open the suggested session.
-- **Three home screen widgets**: the muscles worked over the last 7 days, the next suggested session, and your week day by day
+- **Three home screen widgets**: the muscles worked over the last 7 or 30 days, the next suggested session, and your week day by day
   with a button to add a session. Long press the home screen, then Widgets, then Gym Session.
 - **How it felt**: easy, right weight or hard. After an "easy", the app suggests a heavier weight next time.
 - **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own. For yours, the muscles are guessed from the name

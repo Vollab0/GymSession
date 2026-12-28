@@ -38,63 +38,80 @@ public abstract class Widgets extends AppWidgetProvider {
   private static final String DAY = "app.seances.JOUR";
   private static final Class<?>[] ALL = {Muscles.class, Next.class, Week.class};
 
-  /** Muscles travaillés sur 7 jours. */
+  /** Muscles travaillés sur 7 ou 30 jours, au choix dans le widget. */
   public static class Muscles extends Widgets {
-    @Override RemoteViews build(Context c, JSONObject d, int w, int h) throws JSONException {
+    private static final String PERIOD = "app.seances.PERIODE";
+    @Override RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException {
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_muscles);
+      int days = prefs(c).getInt("p" + id, 30), n = 0;
       Map<String, Double> vol = new HashMap<>();
-      int n = 0;
       JSONArray s = d.getJSONArray("s");
       for (int i = 0; i < s.length(); i++) {
         long ago = ago(s.getJSONObject(i).getString("d"));
-        if (ago < 0 || ago > 6) continue;
+        if (ago < 0 || ago >= days) continue;
         n++;
         add(vol, s.getJSONObject(i).getJSONObject("v"));
       }
-      body(c, v, d, vol, 12);
-      v.setTextViewText(R.id.title, d.getString("days"));
+      JSONObject types = d.getJSONObject("mt");
+      image(c, v, R.id.body, dark -> draw(c, types, vol, dark));
+      choice(c, v, R.id.d7, d.getString("days"), id, 7, days);
+      choice(c, v, R.id.d30, d.optString("days30", "30"), id, 30, days);
       v.setTextViewText(R.id.count, count(d, "n", n));
+      show(v, R.id.count, w >= 230);
       show(v, R.id.head, h >= 150);
-      StringBuilder rest = new StringBuilder();
-      JSONObject names = d.getJSONObject("names");
-      for (Iterator<String> k = names.keys(); k.hasNext(); ) {
-        String m = k.next();
-        if (!vol.containsKey(m)) rest.append(rest.length() > 0 ? ", " : "").append(names.getString(m));
-      }
-      v.setTextViewText(R.id.rest, n == 0 ? d.getString("noRecent") : d.getString("notWorked") + " " + rest);
-      show(v, R.id.rest, h >= 230 && rest.length() > 0);
       v.setContentDescription(R.id.body, d.getString("worked"));
-      v.setOnClickPendingIntent(android.R.id.background, open(c, "recap", 11));
+      v.setOnClickPendingIntent(android.R.id.background, open(c, days == 30 ? "recap30" : "recap", days == 30 ? 15 : 11));
       return v;
+    }
+
+    private static void choice(Context c, RemoteViews v, int view, String text, int id, int days, int now) {
+      v.setTextViewText(view, text);
+      v.setInt(view, "setBackgroundResource", days == now ? R.drawable.w_today : 0);
+      v.setOnClickPendingIntent(view, PendingIntent.getBroadcast(c, id * 100 + days, new Intent(c, Muscles.class).setAction(PERIOD)
+          .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("days", days), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+    }
+
+    @Override public void onReceive(Context c, Intent i) {
+      if (!PERIOD.equals(i.getAction())) { super.onReceive(c, i); return; }
+      int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
+      prefs(c).edit().putInt("p" + id, i.getIntExtra("days", 30)).commit();
+      onUpdate(c, AppWidgetManager.getInstance(c), new int[] {id});
+    }
+
+    @Override public void onDeleted(Context c, int[] ids) {
+      SharedPreferences.Editor e = prefs(c).edit();
+      for (int id : ids) e.remove("p" + id);
+      e.apply();
     }
   }
 
-  /** Séance proposée. */
+  /** Séance proposée : une carte à la couleur du type, avec les exercices. */
   public static class Next extends Widgets {
-    private static final int[] LINES = {R.id.l1, R.id.l2, R.id.l3, R.id.l4, R.id.l5};
-    @Override RemoteViews build(Context c, JSONObject d, int w, int h) throws JSONException {
+    private static final int[] ROWS = {R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5}, NAMES = {R.id.l1, R.id.l2, R.id.l3, R.id.l4, R.id.l5},
+        DETAILS = {R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5};
+    @Override RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException {
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_next);
       JSONObject p = d.getJSONObject("next");
       String type = p.getString("t");
+      v.setInt(android.R.id.background, "setBackgroundResource", type.equals("push") ? R.drawable.w_card_push : type.equals("pull") ? R.drawable.w_card_pull : R.drawable.w_card_legs);
       v.setTextViewText(R.id.title, p.getString("name"));
-      v.setTextColor(R.id.title, color(type, dark(c)));
-      if (Build.VERSION.SDK_INT >= 31) v.setColorInt(R.id.title, "setTextColor", color(type, false), color(type, true));
       v.setTextViewText(R.id.since, p.isNull("last") ? p.getString("s0") : count(p, "s", (int) Math.max(0, ago(p.getString("last")))));
-      JSONArray lines = p.getJSONArray("x");
-      // titre, sous-titre, marges et bouton prennent environ 136 dp, chaque exercice 21
-      int room = Math.max(h >= 100 ? 1 : 0, (h - 136) / 21);
-      for (int i = 0; i < LINES.length; i++) {
-        boolean on = i < lines.length() && i < room;
-        show(v, LINES[i], on);
-        if (on) v.setTextViewText(LINES[i], lines.getString(i));
+      JSONArray x = p.getJSONArray("x");
+      // l'en-tête et les marges prennent environ 92 dp, une ligne au moins 30
+      int room = Math.min(x.length(), (h - 92) / 30);
+      StringBuilder all = new StringBuilder();
+      for (int i = 0; i < ROWS.length; i++) {
+        show(v, ROWS[i], i < room);
+        if (i >= x.length()) continue;
+        JSONArray e = x.optJSONArray(i); // une simple chaîne dans les données d'avant la 1.8
+        String name = e == null ? x.getString(i) : e.getString(0);
+        all.append(i > 0 ? ", " : "").append(name);
+        v.setTextViewText(NAMES[i], name);
+        v.setTextViewText(DETAILS[i], e == null || w < 200 ? "" : e.getString(1));
       }
-      Map<String, Double> vol = new HashMap<>();
-      add(vol, p.getJSONObject("v"));
-      show(v, R.id.body, w >= 230);
-      if (w >= 230) body(c, v, d, vol, 8);
-      v.setTextViewText(R.id.go, d.getString("see"));
-      show(v, R.id.go, h >= 130);
-      v.setInt(R.id.go, "setBackgroundResource", type.equals("push") ? R.drawable.w_go_push : type.equals("pull") ? R.drawable.w_go_pull : R.drawable.w_go_legs);
+      v.setTextViewText(R.id.all, all);
+      show(v, R.id.all, room < 1);
+      v.setContentDescription(R.id.go, d.getString("see"));
       v.setOnClickPendingIntent(android.R.id.background, open(c, type, 12));
       return v;
     }
@@ -103,7 +120,7 @@ public abstract class Widgets extends AppWidgetProvider {
   /** Semaine en cours, du lundi au dimanche : un disque par séance. */
   public static class Week extends Widgets {
     private static final int[] DAYS = {R.id.l1, R.id.l2, R.id.l3, R.id.l4, R.id.l5, R.id.l6, R.id.l7};
-    @Override RemoteViews build(Context c, JSONObject d, int w, int h) throws JSONException {
+    @Override RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException {
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_week);
       LocalDate today = LocalDate.now(), monday = today.minusDays(today.getDayOfWeek().getValue() - 1);
       JSONObject[][] week = new JSONObject[7][3];
@@ -155,7 +172,7 @@ public abstract class Widgets extends AppWidgetProvider {
     }
   }
 
-  abstract RemoteViews build(Context c, JSONObject d, int w, int h) throws JSONException;
+  abstract RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException;
 
   @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
     JSONObject d = null;
@@ -165,7 +182,7 @@ public abstract class Widgets extends AppWidgetProvider {
       Bundle o = m.getAppWidgetOptions(id);
       // en portrait, la largeur est la plus petite des deux bornes et la hauteur la plus grande
       int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250), h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200);
-      if (d != null) try { v = build(c, d, w, h); } catch (JSONException | RuntimeException e) { Log.e("GymSession", "widget", e); v = null; }
+      if (d != null) try { v = build(c, d, id, w, h); } catch (JSONException | RuntimeException e) { Log.e("GymSession", "widget", e); v = null; }
       if (v == null) {
         v = new RemoteViews(c.getPackageName(), R.layout.w_empty);
         v.setOnClickPendingIntent(android.R.id.background, open(c, "home", 14));
@@ -204,7 +221,7 @@ public abstract class Widgets extends AppWidgetProvider {
         new Intent(c, Week.class).setAction(DAY), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
   }
 
-  private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("widgets", Context.MODE_PRIVATE); }
+  static SharedPreferences prefs(Context c) { return c.getSharedPreferences("widgets", Context.MODE_PRIVATE); }
   private static long ago(String day) { return ChronoUnit.DAYS.between(LocalDate.parse(day), LocalDate.now()); }
   private static void show(RemoteViews v, int id, boolean on) { v.setViewVisibility(id, on ? View.VISIBLE : View.GONE); }
   private static boolean dark(Context c) { return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
@@ -228,6 +245,14 @@ public abstract class Widgets extends AppWidgetProvider {
     }
   }
 
+  private static int vivid(String type, boolean dark) {
+    switch (type) {
+      case "push": return dark ? 0xff4438 : 0xf93a2e;
+      case "pull": return dark ? 0x3a8bff : 0x1f78ff;
+      default: return dark ? 0xffc50a : 0xffb800;
+    }
+  }
+
   private static void add(Map<String, Double> vol, JSONObject v) throws JSONException {
     for (Iterator<String> k = v.keys(); k.hasNext(); ) {
       String m = k.next();
@@ -244,16 +269,14 @@ public abstract class Widgets extends AppWidgetProvider {
     else v.setImageViewBitmap(id, draw.draw(dark(c)));
   }
 
-  private static void body(Context c, RemoteViews v, JSONObject d, Map<String, Double> vol, double full) throws JSONException {
-    JSONObject types = d.getJSONObject("mt");
-    image(c, v, R.id.body, dark -> draw(c, types, vol, full, dark));
-  }
-
   private static final int W = 288, H = 564, GAP = 20, PAD = 10;
 
-  private static Bitmap draw(Context c, JSONObject types, Map<String, Double> vol, double full, boolean dark) throws JSONException {
+  private static Bitmap draw(Context c, JSONObject types, Map<String, Double> vol, boolean dark) throws JSONException {
     Bitmap out = Bitmap.createBitmap(2 * W + GAP + 2 * PAD, H + 2 * PAD, Bitmap.Config.ARGB_8888);
     Canvas g = new Canvas(out);
+    // couleurs plus vives que dans l'app, et intensité relative au muscle le plus travaillé : lisible de loin, sur 7 comme sur 30 jours
+    double top = 1;
+    for (double n : vol.values()) top = Math.max(top, n);
     int ink = dark ? 0xeceef2 : 0x16181d, x = PAD;
     for (String side : new String[] {"front", "back"}) {
       part(c, g, side, "contour", (dark ? 0x9aa0ac : 0x5f6571) | 0x8c000000, x);
@@ -263,18 +286,18 @@ public abstract class Widgets extends AppWidgetProvider {
         String m = k.next();
         Double n = vol.get(m);
         if (n == null) { part(c, g, side, m, ink | 0x12000000, x); continue; }
-        int rgb = color(types.getString(m), dark) & 0xffffff;
+        int rgb = vivid(types.getString(m), dark);
         // halo : ombre floue du muscle, puis le muscle
         Bitmap one = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888);
         if (!part(c, new Canvas(one), side, m, 0xff000000 | rgb, x)) continue;
         Paint blur = new Paint(), p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        blur.setMaskFilter(new BlurMaskFilter(11, BlurMaskFilter.Blur.NORMAL));
+        blur.setMaskFilter(new BlurMaskFilter(16, BlurMaskFilter.Blur.NORMAL));
         int[] at = new int[2];
         Bitmap glow = one.extractAlpha(blur, at);
-        p.setColor(rgb | (dark ? 0x80000000 : 0x55000000));
+        p.setColor(rgb | (dark ? 0xc0000000 : 0x80000000));
         g.drawBitmap(glow, at[0], at[1], p);
         p.setColor(0xff000000);
-        p.setAlpha((int) (255 * (.38 + .62 * Math.min(1, n / full))));
+        p.setAlpha((int) (255 * (.6 + .4 * n / top)));
         g.drawBitmap(one, 0, 0, p);
         glow.recycle();
         one.recycle();

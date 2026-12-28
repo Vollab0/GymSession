@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="w_muscles">Muscles</string>
-  <string name="w_muscles_d">Muscles worked over the last 7 days</string>
+  <string name="w_muscles_d">Muscles worked over the last 7 or 30 days</string>
   <string name="w_next">Next session</string>
   <string name="w_next_d">The session suggested for you, one tap away</string>
   <string name="w_week">My week</string>
@@ -13,7 +13,6 @@
   <string name="w_x_l1">Deadlift</string>
   <string name="w_x_l2">Pull-ups</string>
   <string name="w_x_l3">Hammer curl</string>
-  <string name="w_x_see">See the session</string>
   <string name="w_x_week">3 sessions this week</string>
   <string name="w_x_d1">M</string>
   <string name="w_x_d2">T</string>
@@ -22,4 +21,5 @@
   <string name="w_x_d5">F</string>
   <string name="w_x_d6">S</string>
   <string name="w_x_d7">S</string>
+  <string name="w_x_days30">30 days</string>
 </resources>

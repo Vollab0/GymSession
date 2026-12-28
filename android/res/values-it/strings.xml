@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="w_muscles">Muscoli</string>
-  <string name="w_muscles_d">Muscoli allenati negli ultimi 7 giorni</string>
+  <string name="w_muscles_d">Muscoli allenati negli ultimi 7 o 30 giorni</string>
   <string name="w_next">Prossima sessione</string>
   <string name="w_next_d">La sessione proposta, a portata di tocco</string>
   <string name="w_week">La mia settimana</string>
@@ -13,7 +13,6 @@
   <string name="w_x_l1">Stacco da terra</string>
   <string name="w_x_l2">Trazioni</string>
   <string name="w_x_l3">Curl a martello</string>
-  <string name="w_x_see">Vedi la sessione</string>
   <string name="w_x_week">3 sessioni questa settimana</string>
   <string name="w_x_d1">L</string>
   <string name="w_x_d2">M</string>
@@ -22,4 +21,5 @@
   <string name="w_x_d5">V</string>
   <string name="w_x_d6">S</string>
   <string name="w_x_d7">D</string>
+  <string name="w_x_days30">30 giorni</string>
 </resources>

@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null;
     String type = i.getStringExtra(Reminders.TYPE);
     i.removeExtra(Reminders.TYPE);
-    return type != null && type.matches("[a-z]+") ? type : null;
+    return type != null && type.matches("[a-z0-9]+") ? type : null;
   }
 
   @Override protected void onNewIntent(Intent intent) {

@@ -48,6 +48,8 @@
 
 - Trois widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`. Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
 - `widgetData()` (coach.js) envoie les séances récentes et les textes déjà traduits à chaque enregistrement. Android ne calcule que ce qui dépend du jour et redessine à minuit.
+- `Muscles` : période (7 ou 30 jours) gardée par widget, dans les préférences `p<id>`. Couleurs volontairement plus vives que dans l'app.
+- `Next` : carte à la couleur du type, sans corps ; les lignes se partagent la hauteur.
 - Les textes du sélecteur et des aperçus sont dans `res/values*/strings.xml`, en 6 langues.
 - `node android/corps.mjs` régénère les `corps_*.xml` si `body.js` change ; `python3 android/apercus.py` refait les images d'aperçu.
 - Une mise en page de widget n'accepte que certaines vues (pas de `Space` ni de `View`). Les erreurs sortent dans logcat sous `GymSession`.
@@ -60,7 +62,7 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 - `exportFile(nom, texte)` : Android répond par `onExported(ok)`, ou rien si l'utilisateur annule.
 - `importFile()` : Android répond par `onImported(base64)`, ou `null` si le fichier est illisible.
 - `setWidgets(json)` : données des widgets.
-- `launchType()` renvoie `push`, `pull`, `legs` (séance proposée), `recap`, `add` ou `home`, selon la notification ou le widget touché.
+- `launchType()` renvoie `push`, `pull`, `legs` (séance proposée), `recap`, `recap30`, `add` ou `home`, selon la notification ou le widget touché.
 - `setReminders(json, canal)`, `testReminder(...)`, `notifState()`, `askNotif()` et `openNotifSettings()` : rappels. Android signale un changement d'autorisation par `onNotifState()`.
 - Le bouton retour appelle `appBack()`, qui renvoie `false` quand il faut quitter l'app.
 
