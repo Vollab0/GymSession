@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
     web.loadUrl("file:///android_asset/index.html");
   }
 
-  /** Type de séance porté par une notification, lu une seule fois. */
+  /** Type de séance ou écran porté par une notification ou un widget, lu une seule fois. */
   private static String takeType(Intent i) {
     if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null;
     String type = i.getStringExtra(Reminders.TYPE);
@@ -74,6 +74,7 @@ public class MainActivity extends Activity {
   private final class Bridge {
     @JavascriptInterface public String launchType() { String type = launchType; launchType = null; return type; }
     @JavascriptInterface public void setReminders(String json, String channel) { Reminders.set(MainActivity.this, json, channel); }
+    @JavascriptInterface public void setWidgets(String json) { Widgets.set(MainActivity.this, json); }
     @JavascriptInterface public void testReminder(String title, String text, String type, String channel) {
       Reminders.show(MainActivity.this, title, text, type, channel);
     }

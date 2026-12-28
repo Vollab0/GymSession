@@ -171,6 +171,11 @@ r6t:['Même courte, ça compte','Even a short one counts','Aunque sea corta, cue
 r6b:['Trois exercices et tu es tranquille : {l}','Three exercises and you are done: {l}','Tres ejercicios y listo: {l}','Drei Übungen und du hast Ruhe: {l}','Tre esercizi e sei a posto: {l}','Três exercícios e pronto: {l}'],
 rzt:['On te laisse tranquille','We will leave you alone','Te dejamos en paz','Wir lassen dich in Ruhe','Ti lasciamo in pace','Vamos deixar você em paz'],
 rzb:['C’était le dernier rappel. Ta séance t’attend quand tu veux.','That was the last reminder. Your session is there whenever you want.','Este era el último recordatorio. Tu sesión te espera cuando quieras.','Das war die letzte Erinnerung. Deine Einheit wartet, wann immer du willst.','Era l’ultimo promemoria. La tua sessione ti aspetta quando vuoi.','Este foi o último lembrete. Seu treino espera por você quando quiser.'],
+wWeek:['{n} séance cette semaine§{n} séances cette semaine','{n} session this week§{n} sessions this week','{n} sesión esta semana§{n} sesiones esta semana','{n} Einheit diese Woche§{n} Einheiten diese Woche','{n} sessione questa settimana§{n} sessioni questa settimana','{n} treino esta semana§{n} treinos esta semana'],
+wWeek0:['Aucune séance cette semaine','No session this week','Ninguna sesión esta semana','Keine Einheit diese Woche','Nessuna sessione questa settimana','Nenhum treino esta semana'],
+wSince:['{n} jour depuis la dernière§{n} jours depuis la dernière','{n} day since the last one§{n} days since the last one','{n} día desde la última§{n} días desde la última','{n} Tag seit der letzten§{n} Tage seit der letzten','{n} giorno dall’ultima§{n} giorni dall’ultima','{n} dia desde o último§{n} dias desde o último'],
+wToday:['Déjà faite aujourd’hui','Already done today','Ya hecha hoy','Heute schon gemacht','Già fatta oggi','Já feito hoje'],
+wSee:['Voir la séance','See the session','Ver la sesión','Einheit ansehen','Vedi la sessione','Ver o treino'],
 importedN:['{n} séance importée§{n} séances importées','{n} session imported§{n} sessions imported','{n} sesión importada§{n} sesiones importadas','{n} Einheit importiert§{n} Einheiten importiert','{n} sessione importata§{n} sessioni importate','{n} treino importado§{n} treinos importados']};
 // groupes musculaires : clé française de data.js, puis en, es, de, it, pt
 const GROUPS={

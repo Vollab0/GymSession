@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="w_muscles">Muscles</string>
+  <string name="w_muscles_d">Les muscles travaillés sur 7 jours</string>
+  <string name="w_next">Prochaine séance</string>
+  <string name="w_next_d">La séance proposée, à portée de doigt</string>
+  <string name="w_week">Ma semaine</string>
+  <string name="w_week_d">Tes séances jour par jour, et un bouton pour en ajouter</string>
+  <string name="w_open">Ouvre Gym Session pour remplir ce widget</string>
+  <string name="w_x_days">7 jours</string>
+  <string name="w_x_n">4 séances</string>
+  <string name="w_x_since">6 jours depuis la dernière</string>
+  <string name="w_x_l1">Soulevé de terre</string>
+  <string name="w_x_l2">Tractions</string>
+  <string name="w_x_l3">Curl marteau</string>
+  <string name="w_x_see">Voir la séance</string>
+  <string name="w_x_week">3 séances cette semaine</string>
+  <string name="w_x_d1">L</string>
+  <string name="w_x_d2">M</string>
+  <string name="w_x_d3">M</string>
+  <string name="w_x_d4">J</string>
+  <string name="w_x_d5">V</string>
+  <string name="w_x_d6">S</string>
+  <string name="w_x_d7">D</string>
+</resources>

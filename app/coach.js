@@ -33,7 +33,16 @@ function plan(){
   while(d<today()||(d===today()&&r.time<=hm))d=addDays(d,r.every);
   for(let i=0;i<NB;i++,d=addDays(d,r.every)){const ty=o[i%o.length],k=Math.floor(D(d)/864e5/r.every)%6,m=i===NB-1?[t('rzt'),t('rzb')]:message(ty,d,k);P.push({at:d+'T'+r.time,title:m[0],text:m[1],type:ty})}
   return P}
-function sync(){if(N&&N.setReminders)try{N.setReminders(JSON.stringify(plan()),t('reminders'))}catch(e){}}
+// données des widgets : les 7 derniers jours, la séance proposée et les textes traduits ; Android calcule ce qui dépend du jour
+function widgetData(){
+  const form=(k,v={})=>[1,2].map(n=>t(k,{...v,n}).replace(String(n),'{n}')),ty=order()[0],x=suggest(ty),last=lastOf(ty),
+    [n1,nn]=form('nSessions'),[w1,wn]=form('wWeek'),[s1,sn]=form('wSince');
+  return{s:db.sessions.filter(s=>s.x.length&&ago(s.d)<8).sort((a,b)=>(a.at||0)-(b.at||0)).map(s=>({d:s.d,t:s.t,n:s.x.length,v:volume(s.x)})),
+    next:{t:ty,name:TYPES[ty],last:last||null,s0:last?t('wToday'):t('never'),s1,sn,x:x.slice(0,5).map(y=>EX(y.ex).n),v:volume(x)},
+    mt:MT,names:Object.fromEntries(Object.keys(MT).map(k=>[k,t('m_'+k)])),wd:[1,2,3,4,5,6,7].map(i=>fmt('2024-01-0'+i,{weekday:'narrow'})),
+    days:t('lastDays',{n:7}),n0:t('nSessions',{n:0}),n1,nn,w0:t('wWeek0'),w1,wn,noRecent:t('noRecent'),notWorked:t('notWorked'),worked:t('worked'),see:t('wSee'),add:t('addSession')}}
+function sync(){if(N&&N.setWidgets)try{N.setWidgets(JSON.stringify(widgetData()))}catch(e){}
+  if(N&&N.setReminders)try{N.setReminders(JSON.stringify(plan()),t('reminders'))}catch(e){}}
 /* écran de la séance proposée */
 function sugSheet(el,c){
   el.classList.add('full','t-'+c.t);c.x=c.x||suggest(c.t);c.off=c.off||{};
@@ -45,8 +54,10 @@ function sugSheet(el,c){
   on(el,'[data-i]',d=>{buzz();c.off[d.i]=!c.off[d.i];el.querySelector('.sug').classList.remove('play');up()});
   el.querySelector('#alt').onclick=()=>{buzz();const o=order();stack.pop();go({v:'sug',t:o[(o.indexOf(c.t)+1)%o.length]})};
   el.querySelector('#take').onclick=()=>{buzz(14);create(c.t,keep().map(x=>({ex:x.ex,s:x.s})));toast(t('sugAdded'))}}
-// appelé par Android quand on touche une notification
-window.onSuggest=ty=>{if(!KEYM[ty])return;sel=null;while(stack.length>1)back();if(mode==='body')mode='list';go({v:'sug',t:ty})};
+// appelé quand on touche une notification ou un widget
+window.onSuggest=ty=>{
+  if(ty==='recap'||ty==='add'||ty==='home'){sel=null;while(stack.length>1)back();mode=ty==='recap'?'body':mode==='body'?'list':mode;return ty==='add'?go({v:'type'}):render()}
+  if(!KEYM[ty])return;sel=null;while(stack.length>1)back();if(mode==='body')mode='list';go({v:'sug',t:ty})};
 /* réglage des rappels */
 function remSheet(el){
   const r=db.rem=db.rem||{on:false,every:2,time:'18:00',since:today()},off=r.on&&N.notifState()!=='ok',P=plan(),nx=P[0];

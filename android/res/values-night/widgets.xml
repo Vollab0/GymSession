@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="w_bg">@color/w_dark</color><color name="w_ink">#eceef2</color><color name="w_mute">#9aa0ac</color><color name="w_soft">#2b2f38</color>
+  <color name="w_push">#ff6259</color><color name="w_pull">#5b9bff</color><color name="w_legs">#f7c331</color>
+</resources>

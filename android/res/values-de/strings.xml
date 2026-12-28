@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="w_muscles">Muskeln</string>
+  <string name="w_muscles_d">Trainierte Muskeln der letzten 7 Tage</string>
+  <string name="w_next">Nächste Einheit</string>
+  <string name="w_next_d">Die vorgeschlagene Einheit, nur einen Tipp entfernt</string>
+  <string name="w_week">Meine Woche</string>
+  <string name="w_week_d">Deine Einheiten Tag für Tag, mit Hinzufügen-Knopf</string>
+  <string name="w_open">Öffne Gym Session, um dieses Widget zu füllen</string>
+  <string name="w_x_days">7 Tage</string>
+  <string name="w_x_n">4 Einheiten</string>
+  <string name="w_x_since">6 Tage seit der letzten</string>
+  <string name="w_x_l1">Kreuzheben</string>
+  <string name="w_x_l2">Klimmzüge</string>
+  <string name="w_x_l3">Hammercurls</string>
+  <string name="w_x_see">Einheit ansehen</string>
+  <string name="w_x_week">3 Einheiten diese Woche</string>
+  <string name="w_x_d1">M</string>
+  <string name="w_x_d2">D</string>
+  <string name="w_x_d3">M</string>
+  <string name="w_x_d4">D</string>
+  <string name="w_x_d5">F</string>
+  <string name="w_x_d6">S</string>
+  <string name="w_x_d7">S</string>
+</resources>

@@ -18,7 +18,7 @@
   - `coach.js` : séances proposées, textes et calendrier des rappels, écrans associés.
   - `app.js` : écrans, gestes, export et import CSV.
   - `style.css`, `archivo.woff2` (police Archivo).
-- `android/` : enveloppe native minimale (une activité Java avec une WebView, et `Reminders.java` pour les notifications), sans Gradle ni AndroidX.
+- `android/` : enveloppe native minimale (une activité Java avec une WebView, `Reminders.java` pour les notifications, `Widgets.java` pour les widgets), sans Gradle ni AndroidX.
 - `download/` : dernier APK signé, celui que les gens téléchargent.
 - `tests/` : tests Playwright (Python) et `captures.py`, qui refait les captures du README.
 
@@ -44,6 +44,14 @@
 - L'alarme doit rester exacte : avec `setAndAllowWhileIdle`, Android s'autorisait plus d'un jour de retard.
 - Au toucher d'une notification, la page vient lire le type avec `launchType()`, à son démarrage ou sur `onLaunch()`. Ne pas lui pousser le type : elle peut ne pas être encore chargée.
 
+## Widgets
+
+- Trois widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`. Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
+- `widgetData()` (coach.js) envoie les séances récentes et les textes déjà traduits à chaque enregistrement. Android ne calcule que ce qui dépend du jour et redessine à minuit.
+- Les textes du sélecteur et des aperçus sont dans `res/values*/strings.xml`, en 6 langues.
+- `node android/corps.mjs` régénère les `corps_*.xml` si `body.js` change ; `python3 android/apercus.py` refait les images d'aperçu.
+- Une mise en page de widget n'accepte que certaines vues (pas de `Space` ni de `View`). Les erreurs sortent dans logcat sous `GymSession`.
+
 ## Lien entre l'interface et Android
 
 L'objet JavaScript `window.Android` n'existe que dans l'APK :
@@ -51,6 +59,8 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 - `load()` et `save(json)` : lecture et écriture de `seances.json`, dans l'espace privé de l'app. Dans un navigateur, `localStorage` prend le relais.
 - `exportFile(nom, texte)` : Android répond par `onExported(ok)`, ou rien si l'utilisateur annule.
 - `importFile()` : Android répond par `onImported(base64)`, ou `null` si le fichier est illisible.
+- `setWidgets(json)` : données des widgets.
+- `launchType()` renvoie `push`, `pull`, `legs` (séance proposée), `recap`, `add` ou `home`, selon la notification ou le widget touché.
 - `setReminders(json, canal)`, `testReminder(...)`, `notifState()`, `askNotif()` et `openNotifSettings()` : rappels. Android signale un changement d'autorisation par `onNotifState()`.
 - Le bouton retour appelle `appBack()`, qui renvoie `false` quand il faut quitter l'app.
 

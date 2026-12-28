@@ -3,7 +3,7 @@ import asyncio,json,pathlib
 from playwright.async_api import async_playwright
 ICI=pathlib.Path(__file__).resolve().parent;U=(ICI.parent/'app/index.html').as_uri();EX=json.loads((ICI/'exemple.json').read_text())
 PONT="""window.Android={load:()=>window.name||null,save:j=>{window.name=j;return true},etat:'off',vus:[],
- setReminders:(j,c)=>{window.plan_=JSON.parse(j)},launchType(){const x=this.lance;this.lance=null;return x},notifState(){return this.etat},askNotif(){this.demande=1;setTimeout(()=>{this.etat='ok';onNotifState()},50)},testReminder(...a){this.vus.push(a)},openNotifSettings(){}}"""
+ setWidgets:j=>{window.wd=JSON.parse(j)},setReminders:(j,c)=>{window.plan_=JSON.parse(j)},launchType(){const x=this.lance;this.lance=null;return x},notifState(){return this.etat},askNotif(){this.demande=1;setTimeout(()=>{this.etat='ok';onNotifState()},50)},testReminder(...a){this.vus.push(a)},openNotifSettings(){}}"""
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();err=[]
@@ -35,5 +35,7 @@ async def main():
         await g.evaluate(f"stack=[{{v:'home'}}];go({v})")
         o=await g.evaluate("[...document.querySelectorAll('#layer .cta,#layer .rf button,#layer .pro')].filter(e=>{const r=document.createRange();r.selectNodeContents(e);return e.scrollWidth>e.clientWidth+1||new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size>1}).map(e=>e.textContent)")
         if o: print('déborde',l,v,o)
+    g=await page({**EX,'lang':'fr'});print('widgets:',await g.evaluate("[wd.s.length,wd.next.t,wd.next.x.length,wd.sn||wd.next.sn,wd.wn,wd.wd.join('')]"))
+    for w in ('recap','add','home','legs'): await g.evaluate("w=>{Android.lance=w;onLaunch()}",w);print('  ouverture',w,'->',await g.evaluate('cur().v+" "+mode'))
     print('erreurs JS:',err);await b.close()
 asyncio.run(main())

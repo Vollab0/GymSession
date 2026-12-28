@@ -23,7 +23,10 @@ public class Reminders extends BroadcastReceiver {
   /** Un rappel manqué (téléphone éteint) n'est montré que s'il date de moins de 3 heures. */
   private static final long LATE = 3 * 3600_000L;
 
-  @Override public void onReceive(Context c, Intent intent) { run(c); }
+  @Override public void onReceive(Context c, Intent intent) {
+    run(c);
+    Widgets.refresh(c); // heure, fuseau ou version changés
+  }
 
   static synchronized void set(Context c, String json, String channel) {
     prefs(c).edit().putString("plan", json).putString("channel", channel).commit();
