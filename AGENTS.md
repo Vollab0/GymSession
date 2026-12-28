@@ -49,7 +49,7 @@
 - Trois widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`. Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
 - `widgetData()` (coach.js) envoie les séances récentes et les textes déjà traduits à chaque enregistrement. Android ne calcule que ce qui dépend du jour et redessine à minuit.
 - `Muscles` : période (7 ou 30 jours) gardée par widget, dans les préférences `p<id>`. Couleurs volontairement plus vives que dans l'app.
-- `Next` : carte à la couleur du type, sans corps ; les lignes se partagent la hauteur.
+- `Next` : fond neutre comme l'app (jamais un aplat de couleur, refusé par le propriétaire), sans corps ; la couleur du type ne sert qu'au titre, aux repères et à la flèche ; les lignes se partagent la hauteur.
 - Les textes du sélecteur et des aperçus sont dans `res/values*/strings.xml`, en 6 langues.
 - `node android/corps.mjs` régénère les `corps_*.xml` si `body.js` change ; `python3 android/apercus.py` refait les images d'aperçu.
 - Une mise en page de widget n'accepte que certaines vues (pas de `Space` ni de `View`). Les erreurs sortent dans logcat sous `GymSession`.

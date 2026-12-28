@@ -85,15 +85,19 @@ public abstract class Widgets extends AppWidgetProvider {
     }
   }
 
-  /** Séance proposée : une carte à la couleur du type, avec les exercices. */
+  /** Séance proposée, dans le style de l'app : fond neutre, couleur du type en petites touches. */
   public static class Next extends Widgets {
     private static final int[] ROWS = {R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5}, NAMES = {R.id.l1, R.id.l2, R.id.l3, R.id.l4, R.id.l5},
-        DETAILS = {R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5};
+        TICKS = {R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5}, DETAILS = {R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5};
     @Override RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException {
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_next);
       JSONObject p = d.getJSONObject("next");
       String type = p.getString("t");
-      v.setInt(android.R.id.background, "setBackgroundResource", type.equals("push") ? R.drawable.w_card_push : type.equals("pull") ? R.drawable.w_card_pull : R.drawable.w_card_legs);
+      boolean push = type.equals("push"), pull = type.equals("pull");
+      int tick = push ? R.drawable.w_tick_push : pull ? R.drawable.w_tick_pull : R.drawable.w_tick_legs;
+      v.setInt(R.id.go, "setBackgroundResource", push ? R.drawable.w_go_push : pull ? R.drawable.w_go_pull : R.drawable.w_go_legs);
+      if (Build.VERSION.SDK_INT >= 31) v.setColorInt(R.id.title, "setTextColor", color(type, false), color(type, true));
+      else v.setTextColor(R.id.title, color(type, dark(c)));
       v.setTextViewText(R.id.title, p.getString("name"));
       v.setTextViewText(R.id.since, p.isNull("last") ? p.getString("s0") : count(p, "s", (int) Math.max(0, ago(p.getString("last")))));
       JSONArray x = p.getJSONArray("x");
@@ -106,6 +110,7 @@ public abstract class Widgets extends AppWidgetProvider {
         JSONArray e = x.optJSONArray(i); // une simple chaîne dans les données d'avant la 1.8
         String name = e == null ? x.getString(i) : e.getString(0);
         all.append(i > 0 ? ", " : "").append(name);
+        v.setInt(TICKS[i], "setBackgroundResource", tick);
         v.setTextViewText(NAMES[i], name);
         v.setTextViewText(DETAILS[i], e == null || w < 200 ? "" : e.getString(1));
       }
