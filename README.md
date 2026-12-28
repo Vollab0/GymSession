@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 1.5, Android 8 or later, about 170 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+(version 1.6, Android 8 or later, about 185 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -30,6 +30,9 @@ to type is the name of an exercise that is not in the list yet.
   that changes from one set to the next (12 kg, then 14 kg).
 - **Muscles worked**: a see-through body, front and back, lights up as you add exercises: red for push muscles, blue for pull,
   yellow for legs. A recap over 7 or 30 days shows what you trained and what you left out.
+- **Suggested sessions**: the app picks the type of session you have left aside the longest and builds it from your usual exercises
+  and your last weights. One tap adds it for today.
+- **Reminders** (off by default): a notification after 1 to 4 days without a session, at the time you choose. Tap it to open the suggested session.
 - **How it felt**: easy, right weight or hard. After an "easy", the app suggests a heavier weight next time.
 - **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own. For yours, the muscles are guessed from the name
   and can be changed by tapping the body.
@@ -43,6 +46,7 @@ to type is the name of an exercise that is not in the list yet.
 <p>
   <img src="docs/screenshots/muscles.png" alt="Muscles trained over the last 7 days, on a body seen from the front and the back" width="260">
   <img src="docs/screenshots/session-muscles.png" alt="Muscles worked in one session, with the number of sets for each" width="260">
+  <img src="docs/screenshots/suggested.png" alt="A suggested Legs session, with the exercises to keep or leave out" width="260">
 </p>
 
 <p>
@@ -62,7 +66,8 @@ to type is the name of an exercise that is not in the list yet.
    because the app is not on the Play Store.
 3. To update, install the new version over the old one: your sessions are kept.
 
-**Privacy**: no account, no ads, no tracking. The app does not request internet access; its only permission is vibration.
+**Privacy**: no account, no ads, no tracking. The app does not request internet access. Its permissions are vibration and, for the reminders, notifications, alarms
+and starting with the phone.
 
 ## CSV format
 
@@ -84,9 +89,9 @@ can also be written by hand. The app shows what it found before importing and sk
 | Part | Content |
 | --- | --- |
 | [`app/`](app/) | The whole interface in plain HTML, CSS and JavaScript: no framework, no dependency |
-| [`android/`](android/) | A single Java activity: WebView, storage, file picker, back button |
+| [`android/`](android/) | Two Java classes: the activity (WebView, storage, file picker, back button) and the reminders |
 | [`android/build.sh`](android/build.sh) | Builds and signs the APK with the Android SDK tools alone, without Gradle |
-| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles |
+| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles, reminders |
 
 To try the interface without a phone, open `app/index.html` in a browser.
 
@@ -106,6 +111,7 @@ yourself cannot be installed over an official one: export your sessions, uninsta
 
 - The translations were written by an AI and have not been reviewed by native speakers.
 - Weights are in kilograms only.
+- Some phones close background apps aggressively and may block or delay the reminders.
 - The muscles worked are a simple estimate: one set counts as one for the main muscles and half for the secondary ones.
 - Importing never updates a session that is already in the app, even if it was edited in the CSV file.
 - The automated tests run in a desktop browser and simulate the Android side, which is checked by hand on a phone.

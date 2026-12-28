@@ -17,6 +17,7 @@ async def main():
     await g.tap('#add');await g.tap('#layer [data-e=di-halt]');await cap(g,'log-exercise');await g.tap('#go')
     await g.tap('[data-q=elev-lat]');await g.tap('#mus');await g.wait_for_timeout(1500);await cap(g,'session-muscles');await g.evaluate('appBack()')
     await g.evaluate("appBack()");await g.tap('#mode');await cap(g,'calendar');await g.tap('#mode')
+    await g.evaluate("onSuggest('legs')");await g.wait_for_timeout(1500);await cap(g,'suggested');await g.evaluate('appBack()')
     await g.evaluate("sel=new Set(['s6','s4']);render()");await cap(g,'select')
     await g.evaluate("sel=null;stack=[{v:'home'},{v:'lang'}];render()");await cap(g,'languages')
     await cap(await page('light'),'home-light');await b.close()

@@ -152,3 +152,14 @@ svg{display:block}
 .chips .n1{background:var(--mc);color:var(--on)}.chips .n2{box-shadow:inset 0 0 0 2px var(--mc)}
 .pk .mu{cursor:pointer}
 @media (max-width:385px){.two{height:158px}}
+/* séance proposée et rappels */
+.types .pro{grid-column:1/-1;background:var(--surface);color:var(--ink);height:60px;display:grid;place-items:center;padding:0;border-radius:18px}
+.bigfig.sug{height:min(270px,32vh)}
+.sg{justify-content:flex-start;gap:14px;min-height:64px}.sg small{white-space:normal}.sg b{color:var(--c);font-weight:600}.sg[aria-checked=false]>span:last-child{opacity:.45}
+.sg .ck{flex:none}.cta:disabled{opacity:.4}
+.sw1 i{width:52px;height:32px;border-radius:16px;background:var(--raised);position:relative;flex:none;transition:background .2s}.sw1 i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.sw1[aria-checked=true] i{background:var(--ink)}.sw1[aria-checked=true] i::after{transform:translateX(20px);background:var(--bg)}
+.rf{padding:4px 0 0}.rh{margin:4px -20px 0}.rh button{flex:0 0 72px;height:48px;font-size:16px}
+.rf [aria-pressed=true],.rh [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
+.nt1{background:var(--surface);border-radius:18px;padding:14px 16px;margin-top:4px}.nt1 b{font-weight:640}.nt1 p{color:var(--mute);font-size:15px;margin-top:3px}
+.warn{width:100%;background:var(--danger);color:#fff;border-radius:14px;padding:14px 16px;margin-top:14px;font-weight:560}

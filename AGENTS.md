@@ -15,9 +15,10 @@
   - `data.js` : liste des exercices, réglages de poids.
   - `i18n.js` : tous les textes, groupes musculaires et noms d'exercices, en 6 langues (fr, en, es, de, it, pt).
   - `body.js` : tracés du corps (licence MIT, à créditer). `muscles.js` : muscles de chaque exercice, devinette pour les exercices créés, calcul du volume, dessin.
+  - `coach.js` : séances proposées, textes et calendrier des rappels, écrans associés.
   - `app.js` : écrans, gestes, export et import CSV.
   - `style.css`, `archivo.woff2` (police Archivo).
-- `android/` : enveloppe native minimale (une activité Java avec une WebView), sans Gradle ni AndroidX.
+- `android/` : enveloppe native minimale (une activité Java avec une WebView, et `Reminders.java` pour les notifications), sans Gradle ni AndroidX.
 - `download/` : dernier APK signé, celui que les gens téléchargent.
 - `tests/` : tests Playwright (Python) et `captures.py`, qui refait les captures du README.
 
@@ -35,6 +36,14 @@
 - Une série compte 1 pour un muscle principal, 0,5 pour un secondaire ; en cardio, 10 minutes comptent pour une série.
 - La couleur dépend du muscle (push rouge, pull bleu, legs jaune), pas de la séance : c'est voulu.
 
+## Séances proposées et rappels
+
+- `suggest(type)` part des exercices les plus fréquents des 4 dernières séances du type, aux dernières valeurs (un cran de plus si c'était facile), et ajoute un exercice par muscle principal oublié.
+- Désactivés par défaut. Réglage : `db.rem = {on, every, time, since}`.
+- L'interface calcule les 10 prochains rappels (`plan()`) et les envoie à Android à chaque enregistrement. Android n'a aucune logique : il affiche et programme le suivant. Le dixième annonce que les rappels s'arrêtent.
+- L'alarme doit rester exacte : avec `setAndAllowWhileIdle`, Android s'autorisait plus d'un jour de retard.
+- Au toucher d'une notification, la page vient lire le type avec `launchType()`, à son démarrage ou sur `onLaunch()`. Ne pas lui pousser le type : elle peut ne pas être encore chargée.
+
 ## Lien entre l'interface et Android
 
 L'objet JavaScript `window.Android` n'existe que dans l'APK :
@@ -42,11 +51,12 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 - `load()` et `save(json)` : lecture et écriture de `seances.json`, dans l'espace privé de l'app. Dans un navigateur, `localStorage` prend le relais.
 - `exportFile(nom, texte)` : Android répond par `onExported(ok)`, ou rien si l'utilisateur annule.
 - `importFile()` : Android répond par `onImported(base64)`, ou `null` si le fichier est illisible.
+- `setReminders(json, canal)`, `testReminder(...)`, `notifState()`, `askNotif()` et `openNotifSettings()` : rappels. Android signale un changement d'autorisation par `onNotifState()`.
 - Le bouton retour appelle `appBack()`, qui renvoie `false` quand il faut quitter l'app.
 
 ## Données
 
-`{sessions, custom, lang}`
+`{sessions, custom, lang, rem}`
 
 - Séance : `{id, d: 'AAAA-MM-JJ', t: 'push'|'pull'|'legs'|'cardio', x: [...], at}`
 - Musculation : `{ex, s: [{r: reps, w: kg}], f}`. Cardio : `{ex, min, km, f}`.
@@ -75,7 +85,7 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 ## Lancer les tests
 
     pip install playwright && playwright install chromium
-    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py && python3 4_langues.py && python3 5_muscles.py
+    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py && python3 4_langues.py && python3 5_muscles.py && python3 6_rappels.py
 
 `2_import_apk.py` utilise des fichiers créés par `1_csv.py`. Ces tests simulent la partie Android ; l'APK se vérifie sur un téléphone.
 

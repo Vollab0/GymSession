@@ -3,7 +3,9 @@ package app.seances;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.AtomicFile;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -17,15 +19,17 @@ import java.nio.charset.StandardCharsets;
 
 /** Affiche l'interface embarquée et lui donne accès au stockage et au sélecteur de fichiers. */
 public class MainActivity extends Activity {
-  private static final int EXPORT = 1, IMPORT = 2, MAX_IMPORT = 10_000_000;
+  private static final int EXPORT = 1, IMPORT = 2, NOTIF = 3, MAX_IMPORT = 10_000_000;
   private WebView web;
   private AtomicFile store;
   private String pendingExport;
+  private volatile String launchType;
 
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
     store = new AtomicFile(new File(getFilesDir(), "seances.json"));
     if (state != null) pendingExport = state.getString("export");
+    if (state == null) launchType = takeType(getIntent());
     web = new WebView(this);
     web.setBackgroundColor(getColor(R.color.bg));
     web.getSettings().setJavaScriptEnabled(true);
@@ -36,7 +40,55 @@ public class MainActivity extends Activity {
     web.loadUrl("file:///android_asset/index.html");
   }
 
+  /** Type de séance porté par une notification, lu une seule fois. */
+  private static String takeType(Intent i) {
+    if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null;
+    String type = i.getStringExtra(Reminders.TYPE);
+    i.removeExtra(Reminders.TYPE);
+    return type != null && type.matches("[a-z]+") ? type : null;
+  }
+
+  @Override protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    setIntent(intent);
+    String type = takeType(intent);
+    if (type == null) return;
+    // la page peut ne pas être encore chargée (activité restaurée) : c'est elle qui vient lire le type, ici ou à son démarrage
+    launchType = type;
+    web.evaluateJavascript("window.onLaunch&&onLaunch()", null);
+  }
+
+  private boolean paused;
+  @Override protected void onPause() { super.onPause(); paused = true; }
+  @Override protected void onResume() {
+    super.onResume();
+    if (paused) notifState();
+    paused = false;
+  }
+  private void notifState() { web.evaluateJavascript("window.onNotifState&&onNotifState()", null); }
+
+  @Override public void onRequestPermissionsResult(int request, String[] names, int[] results) {
+    if (request == NOTIF) notifState();
+  }
+
   private final class Bridge {
+    @JavascriptInterface public String launchType() { String type = launchType; launchType = null; return type; }
+    @JavascriptInterface public void setReminders(String json, String channel) { Reminders.set(MainActivity.this, json, channel); }
+    @JavascriptInterface public void testReminder(String title, String text, String type, String channel) {
+      Reminders.show(MainActivity.this, title, text, type, channel);
+    }
+    @JavascriptInterface public String notifState() { return Reminders.allowed(MainActivity.this) ? "ok" : "off"; }
+    @JavascriptInterface public void askNotif() {
+      runOnUiThread(() -> {
+        if (Build.VERSION.SDK_INT >= 33 && !Reminders.allowed(MainActivity.this))
+          requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, NOTIF);
+        else notifState();
+      });
+    }
+    @JavascriptInterface public void openNotifSettings() {
+      runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+          .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
+    }
     @JavascriptInterface public String load() {
       try { return new String(store.readFully(), StandardCharsets.UTF_8); }
       catch (java.io.IOException e) { return null; }

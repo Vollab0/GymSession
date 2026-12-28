@@ -6,12 +6,12 @@ let db;try{db=JSON.parse(N?N.load():localStorage.getItem(KEY))}catch(e){}
 // lang vide : langue du téléphone. Les installations d'avant la 1.4 étaient en français et le restent.
 if(db){if(db.lang===undefined)db.lang='fr'}else db={sessions:[],custom:[],lang:''};
 setLang(db.lang);
-const save=()=>{try{const j=JSON.stringify(db);if(N){if(!N.save(j))throw 0}else localStorage.setItem(KEY,j)}catch(e){toast(t('saveFail'))}};
+const save=()=>{try{const j=JSON.stringify(db);if(N){if(!N.save(j))throw 0}else localStorage.setItem(KEY,j)}catch(e){toast(t('saveFail'))}sync()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const csvNum=n=>String(Math.round(n*100)/100).replace('.',','),num=n=>lang==='en'?csvNum(n).replace(',','.'):csvNum(n);
 const buzz=(n=8)=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const ic=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={back:ic('<path d="M15 5l-7 7 7 7"/>'),close:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),cal:ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),more:ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/>'),up:ic('<path d="M12 15V4M8 8l4-4 4 4M5 15v4h14v-4"/>'),dl:ic('<path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4"/>'),globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),body:ic('<circle cx="12" cy="4.6" r="2.3"/><path d="M5 9.5c4 1.4 10 1.4 14 0M9.3 10.3V21M14.7 10.3V21M9.3 15.5h5.4"/>'),check:ic('<path d="M6 12.5l4 4 8-9" stroke-width="3"/>',18),list:ic('<path d="M5 7h14M5 12h14M5 17h14"/>'),trash:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),down:ic('<path d="M7 10l5 5 5-5"/>',18)};
+const I={back:ic('<path d="M15 5l-7 7 7 7"/>'),close:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),cal:ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),more:ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/>'),up:ic('<path d="M12 15V4M8 8l4-4 4 4M5 15v4h14v-4"/>'),dl:ic('<path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4"/>'),bell:ic('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>'),globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),body:ic('<circle cx="12" cy="4.6" r="2.3"/><path d="M5 9.5c4 1.4 10 1.4 14 0M9.3 10.3V21M14.7 10.3V21M9.3 15.5h5.4"/>'),check:ic('<path d="M6 12.5l4 4 8-9" stroke-width="3"/>',18),list:ic('<path d="M5 7h14M5 12h14M5 17h14"/>'),trash:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),down:ic('<path d="M7 10l5 5 5-5"/>',18)};
 /* dates */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const D=s=>new Date(s+'T12:00:00'),today=()=>iso(new Date());
@@ -45,7 +45,7 @@ function back(){
   render();return true}
 window.appBack=back; // bouton retour Android
 addEventListener('keydown',e=>e.key==='Escape'&&back());
-const SHEETS={type:typeSheet,pick:pickSheet,edit:editSheet,date:dateSheet,create:createSheet,data:dataSheet,mus:musSheet,mpick:mpickSheet,lang:langSheet,imp:impSheet};
+const SHEETS={type:typeSheet,pick:pickSheet,edit:editSheet,date:dateSheet,create:createSheet,data:dataSheet,mus:musSheet,mpick:mpickSheet,sug:sugSheet,rem:remSheet,lang:langSheet,imp:impSheet};
 function render(){
   const c=cur(),base=[...stack].reverse().find(v=>!SHEETS[v.v]);
   const old=$('#body');if(old&&old.dataset.v==='home')homeY=old.scrollTop;
@@ -134,7 +134,8 @@ function mpickSheet(el,c){const e=db.custom.find(e=>e.id===c.ex),m=musOf(c.ex)||
     on(el,'[data-m]',d=>{buzz();st[d.m]=((st[d.m]||0)+1)%3;up()})};up();
   el.querySelector('.cta').onclick=()=>{const g=n=>Object.keys(MT).filter(k=>st[k]===n);e.m=[g(1),g(2)];save();back()}}
 function typeSheet(el){
-  el.innerHTML=`<header><h1>${t('whichSession')}</h1><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header><div class="types">${Object.entries(TYPES).map(([k,n])=>{const l=sorted().find(s=>s.t===k);return`<button class="t-${k}" data-t="${k}"><b>${n}</b><span>${l?agoTxt(l.d):t('never')}</span></button>`}).join('')}</div>`;
+  el.innerHTML=`<header><h1>${t('whichSession')}</h1><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header><div class="types">${Object.entries(TYPES).map(([k,n])=>{const l=sorted().find(s=>s.t===k);return`<button class="t-${k}" data-t="${k}"><b>${n}</b><span>${l?agoTxt(l.d):t('never')}</span></button>`}).join('')}<button class="cta quiet pro" id="pro">${t('sugAsk')}</button></div>`;
+  el.querySelector('#pro').onclick=()=>{stack.pop();go({v:'sug',t:order()[0]})};
   on(el,'[data-t]',d=>{buzz();create(d.t,[])})}
 function create(t,x){const s={id:'s'+Date.now(),at:Date.now(),d:today(),t,x};db.sessions.push(s);save();stack=[{v:'home'},{v:'session',id:s.id}];fresh=-1;render()}
 /* séance */
@@ -298,8 +299,10 @@ function dataSheet(el){const n=db.sessions.length;
   el.innerHTML=`<header><h1>${t('settings')}</h1><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header><div style="padding:4px 20px var(--safe-b)">
   ${n?`<button class="act" id="ex">${I.up}<span><strong>${t('exportT')}</strong><small>${t('exportS',{n})}</small></span></button>`:''}
   ${N?'<button class="act" id="im">':'<label class="act" id="im">'}${I.dl}<span><strong>${t('importT')}</strong><small>${t('importS')}</small></span>${N?'</button>':`<input type="file" aria-label="${t('importT')}"></label>`}
+  ${N&&N.setReminders?`<button class="act" id="rm1">${I.bell}<span><strong>${t('reminders')}</strong><small>${db.rem&&db.rem.on?t('remState',{d:t('nDays',{n:db.rem.every}),h:db.rem.time}):t('remOff')}</small></span></button>`:''}
   <button class="act" id="lg">${I.globe}<span><strong>${t('language')}</strong><small>${LANGS[li][1]}</small></span></button></div>`;
   if(n)el.querySelector('#ex').onclick=doExport;
+  if(el.querySelector('#rm1'))el.querySelector('#rm1').onclick=()=>go({v:'rem'});
   el.querySelector('#lg').onclick=()=>go({v:'lang'});
   if(N)el.querySelector('#im').onclick=()=>N.importFile();
   else{const f=el.querySelector('input');f.onchange=async()=>{if(f.files[0])showImport(await f.files[0].arrayBuffer().catch(()=>null))}}}
@@ -325,3 +328,4 @@ function impSheet(el,{r}){
     const old=JSON.stringify(db);db.custom.push(...r.custom);db.sessions=db.sessions.concat(r.neu);save();filter='';stack=[{v:'home'}];render();
     toast(t('importedN',{n}),()=>{db=JSON.parse(old);save();render()})}}
 render();
+sync();window.onLaunch=()=>{const ty=N&&N.launchType&&N.launchType();if(ty)onSuggest(ty)};onLaunch();
