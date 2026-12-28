@@ -12,8 +12,10 @@ async def main():
     async def cap(g,n):
       await g.wait_for_timeout(600);await g.screenshot(path=str(ICI.parent/f'docs/screenshots/{n}.png'))
     g=await page('dark');await cap(g,'home')
+    await g.tap('#bd');await g.wait_for_timeout(1500);await cap(g,'muscles');await g.tap('#bd')
     await g.tap('#add');await cap(g,'session-type');await g.tap('[data-t=push]');await g.tap('[data-q=dc-barre]');await cap(g,'repeat-last')
     await g.tap('#add');await g.tap('#layer [data-e=di-halt]');await cap(g,'log-exercise');await g.tap('#go')
+    await g.tap('[data-q=elev-lat]');await g.tap('#mus');await g.wait_for_timeout(1500);await cap(g,'session-muscles');await g.evaluate('appBack()')
     await g.evaluate("appBack()");await g.tap('#mode');await cap(g,'calendar');await g.tap('#mode')
     await g.evaluate("sel=new Set(['s6','s4']);render()");await cap(g,'select')
     await g.evaluate("sel=null;stack=[{v:'home'},{v:'lang'}];render()");await cap(g,'languages')

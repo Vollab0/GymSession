@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 1.4, Android 8 or later, about 150 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+(version 1.5, Android 8 or later, about 170 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -28,14 +28,22 @@ to type is the name of an exercise that is not in the list yet.
   logs an exercise with the same sets, reps and weight.
 - **Tap-only logging**: buttons for sets and reps, a ruler to drag for the weight, and support for a weight
   that changes from one set to the next (12 kg, then 14 kg).
+- **Muscles worked**: a see-through body, front and back, lights up as you add exercises: red for push muscles, blue for pull,
+  yellow for legs. A recap over 7 or 30 days shows what you trained and what you left out.
 - **How it felt**: easy, right weight or hard. After an "easy", the app suggests a heavier weight next time.
-- **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own.
+- **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own. For yours, the muscles are guessed from the name
+  and can be changed by tapping the body.
 - **The loaded barbell**: each session is drawn as a bar with one plate per exercise; the more sets, the taller the plate.
 - **List and calendar views**, with a filter by type of session.
 - **Swipe left to delete, long press to select several sessions**, with an undo button each time.
 - **CSV export and import**, to back up your sessions or open them in Excel or Google Sheets.
 - **Six languages**, exercise names included. The app follows the phone's language, or the one you choose in the settings.
 - **Light and dark themes**, following the phone.
+
+<p>
+  <img src="docs/screenshots/muscles.png" alt="Muscles trained over the last 7 days, on a body seen from the front and the back" width="260">
+  <img src="docs/screenshots/session-muscles.png" alt="Muscles worked in one session, with the number of sets for each" width="260">
+</p>
 
 <p>
   <img src="docs/screenshots/session-type.png" alt="Choosing the type of session: Push, Pull, Legs or Cardio" width="200">
@@ -62,9 +70,11 @@ One line per set, separated by semicolons. The column names are always in French
 and a file exported in one language can be imported in any other:
 
 ```csv
-seance;date;type;exercice;categorie;poids_compte;serie;repetitions;poids_kg;duree_min;distance_km;ressenti
-s1;2026-12-08;Push;Barbell bench press;Push;per side;1;8;20;;;Right weight
+seance;date;type;exercice;categorie;poids_compte;serie;repetitions;poids_kg;duree_min;distance_km;ressenti;muscles
+s1;2026-12-08;Push;Barbell bench press;Push;per side;1;8;20;;;Right weight;
 ```
+
+`muscles` is only filled in for your own exercises, when you have chosen their muscles.
 
 Only `date`, `type` and `exercice` are required as columns, along with the reps (or the duration for cardio), so a file
 can also be written by hand. The app shows what it found before importing and skips the sessions it already has.
@@ -76,7 +86,7 @@ can also be written by hand. The app shows what it found before importing and sk
 | [`app/`](app/) | The whole interface in plain HTML, CSS and JavaScript: no framework, no dependency |
 | [`android/`](android/) | A single Java activity: WebView, storage, file picker, back button |
 | [`android/build.sh`](android/build.sh) | Builds and signs the APK with the Android SDK tools alone, without Gradle |
-| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations |
+| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles |
 
 To try the interface without a phone, open `app/index.html` in a browser.
 
@@ -96,13 +106,15 @@ yourself cannot be installed over an official one: export your sessions, uninsta
 
 - The translations were written by an AI and have not been reviewed by native speakers.
 - Weights are in kilograms only.
+- The muscles worked are a simple estimate: one set counts as one for the main muscles and half for the secondary ones.
 - Importing never updates a session that is already in the app, even if it was edited in the CSV file.
 - The automated tests run in a desktop browser and simulate the Android side, which is checked by hand on a phone.
 
 ## Credits
 
+- Body drawing: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by ELABBASSI Hicham, under the MIT License ([`app/LICENSE-body.txt`](app/LICENSE-body.txt)).
 - Font: [Archivo](https://fonts.google.com/specimen/Archivo), under the SIL Open Font License ([`app/OFL.txt`](app/OFL.txt)).
 
 ## License
 
-No license: all rights reserved. The code is public for reference.
+No license: all rights reserved, except for the credited parts above. The code is public for reference.

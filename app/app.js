@@ -11,7 +11,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const csvNum=n=>String(Math.round(n*100)/100).replace('.',','),num=n=>lang==='en'?csvNum(n).replace(',','.'):csvNum(n);
 const buzz=(n=8)=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const ic=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={back:ic('<path d="M15 5l-7 7 7 7"/>'),close:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),cal:ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),more:ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/>'),up:ic('<path d="M12 15V4M8 8l4-4 4 4M5 15v4h14v-4"/>'),dl:ic('<path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4"/>'),globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),check:ic('<path d="M6 12.5l4 4 8-9" stroke-width="3"/>',18),list:ic('<path d="M5 7h14M5 12h14M5 17h14"/>'),trash:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),down:ic('<path d="M7 10l5 5 5-5"/>',18)};
+const I={back:ic('<path d="M15 5l-7 7 7 7"/>'),close:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),cal:ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),more:ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/>'),up:ic('<path d="M12 15V4M8 8l4-4 4 4M5 15v4h14v-4"/>'),dl:ic('<path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4"/>'),globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),body:ic('<circle cx="12" cy="4.6" r="2.3"/><path d="M5 9.5c4 1.4 10 1.4 14 0M9.3 10.3V21M14.7 10.3V21M9.3 15.5h5.4"/>'),check:ic('<path d="M6 12.5l4 4 8-9" stroke-width="3"/>',18),list:ic('<path d="M5 7h14M5 12h14M5 17h14"/>'),trash:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),down:ic('<path d="M7 10l5 5 5-5"/>',18)};
 /* dates */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const D=s=>new Date(s+'T12:00:00'),today=()=>iso(new Date());
@@ -39,13 +39,13 @@ const cur=()=>stack[stack.length-1];
 const go=v=>{stack.push(v);render()};
 const popTo=v=>{while(stack.length>1&&cur().v!==v)stack.pop();render()};
 function back(){
-  if(stack.length===1){if(sel){sel=null;render();return true}if(opened){slide(opened,0);return true}return false}
+  if(stack.length===1){if(sel){sel=null;render();return true}if(mode==='body'){mode='list';render();return true}if(opened){slide(opened,0);return true}return false}
   const c=stack.pop();
   if(c.v==='session'){const s=get(c.id);if(s&&!s.x.length){db.sessions=db.sessions.filter(y=>y!==s);save()}}
   render();return true}
 window.appBack=back; // bouton retour Android
 addEventListener('keydown',e=>e.key==='Escape'&&back());
-const SHEETS={type:typeSheet,pick:pickSheet,edit:editSheet,date:dateSheet,create:createSheet,data:dataSheet,lang:langSheet,imp:impSheet};
+const SHEETS={type:typeSheet,pick:pickSheet,edit:editSheet,date:dateSheet,create:createSheet,data:dataSheet,mus:musSheet,mpick:mpickSheet,lang:langSheet,imp:impSheet};
 function render(){
   const c=cur(),base=[...stack].reverse().find(v=>!SHEETS[v.v]);
   const old=$('#body');if(old&&old.dataset.v==='home')homeY=old.scrollTop;
@@ -63,7 +63,7 @@ let tt;function toast(m,undo){const box=$('#toast');box.innerHTML=`<span>${m}</s
 /* accueil */
 function home(){
   const S=sorted().filter(s=>!filter||s.t===filter);let h='';
-  if(!S.length)h=`<p class="empty">${filter?t('emptyType',{t:TYPES[filter]}):t('empty')}</p>`;
+  if(mode==='body')h=recap();else if(!S.length)h=`<p class="empty">${filter?t('emptyType',{t:TYPES[filter]}):t('empty')}</p>`;
   else if(mode==='list'){let m='';for(const s of S){const k=s.d.slice(0,7);
     if(k!==m){m=k;const n=S.filter(z=>z.d.startsWith(k)).length;h+=`<div class="month"><h2>${cap(fmt(s.d,{month:'long',year:'numeric'}))}</h2><h2>${t('nSessions',{n})}</h2></div>`}
     const ck=sel&&sel.has(s.id);h+=`<div class="sw" data-id="${s.id}"><button class="del" data-del="${s.id}" tabindex="-1" aria-label="${t('delSessionOf',{t:TYPES[s.t],d:fmt(s.d,{day:'numeric',month:'long'})})}">${I.trash}</button><button class="row t-${s.t}" data-s="${s.id}" ${sel?`role="checkbox" aria-checked="${ck}"`:''}>${sel?`<span class="ck">${ck?I.check:''}</span>`:''}<span class="day"><b>${D(s.d).getDate()}</b><span>${fmt(s.d,{weekday:'short'}).replace('.','')}</span></span><span><strong>${TYPES[s.t]}</strong><p>${esc(s.x.map(x=>EX(x.ex).n).join(', '))}</p></span><span class="bar" style="width:${18+s.x.length*9}px">${s.x.map(x=>plate(x)).join('')}</span></button></div>`}}
@@ -75,8 +75,8 @@ function home(){
         h+=`<div ${st}>${z.length>1?`<button data-day="${d}" style="background:linear-gradient(120deg,var(--${z[1].t}) 50%,var(--${s.t}) 50%)" aria-label="${t('nSessions',{n:z.length})}, ${i}">${i}</button>`:s?`<button class="t-${s.t}" data-s="${s.id}" aria-label="${TYPES[s.t]}, ${i}">${i}</button>`:`<em class="${d===today()?'today':''}">${i}</em>`}</div>`}
       h+='</div>'}}
   const vis=mode==='list'?S.map(s=>s.id):[],full=sel&&vis.every(i=>sel.has(i));opened=null;
-  $('#screen').innerHTML=`${sel?`<div class="top"><button class="icon" id="unsel" aria-label="${t('quitSel')}">${I.close}</button><h1 class="cnt" aria-live="polite">${t('nSessions',{n:sel.size})}</h1><button class="allb" id="all">${t(full?'uncheckAll':'checkAll')}</button></div>`:`<div class="top"><h1 style="flex:1">${t('sessions')}</h1><button class="icon" id="mode" aria-label="${t(mode==='list'?'seeCal':'seeList')}">${mode==='list'?I.cal:I.list}</button><button class="icon" id="more" aria-label="${t('settings')}">${I.more}</button></div>`}
-  <nav class="filters">${[['',t('all')],...Object.entries(TYPES)].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</nav>
+  $('#screen').innerHTML=`${sel?`<div class="top"><button class="icon" id="unsel" aria-label="${t('quitSel')}">${I.close}</button><h1 class="cnt" aria-live="polite">${t('nSessions',{n:sel.size})}</h1><button class="allb" id="all">${t(full?'uncheckAll':'checkAll')}</button></div>`:`<div class="top"><h1 style="flex:1">${t(mode==='body'?'muscles':'sessions')}</h1><button class="icon" id="bd" aria-label="${t('muscles')}" aria-pressed="${mode==='body'}">${I.body}</button><button class="icon" id="mode" aria-label="${t(mode==='list'?'seeCal':'seeList')}">${mode==='list'?I.cal:I.list}</button><button class="icon" id="more" aria-label="${t('settings')}">${I.more}</button></div>`}
+  <nav class="filters"${mode==='body'?' hidden':''}>${[['',t('all')],...Object.entries(TYPES)].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</nav>
   <div class="scroll${sel?' sel':''}${entering?' enter':''}" id="body" data-v="home">${h}</div><div class="foot">${sel?`<button class="cta danger" id="delsel">${t('delN',{n:sel.size})}</button>`:`<button class="cta" id="add">${t('addSession')}</button>`}</div>`;
   entering=false;
   on($('#screen'),'[data-s]',d=>{if(!sel)return go({v:'session',id:d.s});buzz();sel.has(d.s)?sel.delete(d.s):sel.add(d.s);if(!sel.size)sel=null;render()});
@@ -87,6 +87,8 @@ function home(){
   on($('#screen'),'[data-day]',d=>{mode='list';render();const s=sorted().find(s=>s.d===d.day&&(!filter||s.t===filter));$(`[data-s="${s.id}"]`).scrollIntoView({block:'center'})});
   if(sel){$('#unsel').onclick=back;$('#delsel').onclick=()=>remove([...sel]);
     $('#all').onclick=()=>{sel=full?null:new Set(vis);render()};return}
+  $('#bd').onclick=()=>{mode=mode==='body'?'list':'body';render();$('#body').scrollTop=0};
+  if(mode==='body'){isolate($('#screen'));on($('#screen'),'[data-per]',d=>{period=+d.per;render()})}
   $('#mode').onclick=()=>{mode=mode==='list'?'cal':'list';render();$('#body').scrollTop=0};
   $('#more').onclick=()=>go({v:'data'});
   $('#add').onclick=()=>go({v:'type'})}
@@ -115,6 +117,22 @@ function collapse(w,done){if(calm.matches)return done();w.style.pointerEvents='n
   scr.addEventListener('click',e=>{if(skip){skip=false;e.stopPropagation();e.preventDefault()}},true);
   scr.addEventListener('contextmenu',e=>e.preventDefault());
 })($('#screen'));
+/* muscles : liste par volume, détail d'une séance, bilan, choix pour un exercice créé */
+function musRows(v,full){const L=Object.entries(v).sort((a,b)=>b[1]-a[1]),top=Math.max(full,...L.map(x=>x[1]));
+  return L.map(([k,n])=>{n=Math.max(.5,Math.round(n*2)/2);return`<button class="ml c-${MT[k]}" data-p="${k}"><span>${t('m_'+k)}</span><i><b style="width:${Math.min(100,n/top*100)}%"></b></i><span>${t('nSets',{n,s:num(n)})}</span></button>`}).join('')}
+function isolate(el){let c='';on(el,'[data-p]',d=>{c=c===d.p?'':d.p;const f=el.querySelector('.bigfig');f.classList.toggle('dim',!!c);f.querySelectorAll('.mu').forEach(m=>m.classList.toggle('pick',m.dataset.m===c))})}
+function musSheet(el,c){const s=get(c.id),v=volume(s.x),unk=[...new Set(s.x.map(x=>x.ex))].filter(id=>!musOf(id)&&db.custom.some(e=>e.id===id));
+  el.innerHTML=`<header><h1>${t('worked')}</h1><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header><div class="bigfig play beat">${figs(v,8)}</div><div class="scroll">${unk.map(id=>`<button class="opt" data-u="${id}"><span>${esc(EX(id).n)}</span><small>${t('pickMus')}</small></button>`).join('')}${musRows(v,8)||(unk.length?'':`<p class="empty" style="padding:10px 0">${t('noMuscle')}</p>`)}</div>`;
+  isolate(el);on(el,'[data-u]',d=>go({v:'mpick',ex:d.u}))}
+let period=7;
+function recap(){const S=db.sessions.filter(s=>ago(s.d)<period&&ago(s.d)>=0),v=volume(S.flatMap(s=>s.x)),full=period===7?12:40,z=Object.keys(MT).filter(k=>!v[k]);
+  return`<div class="seg txt per">${[7,30].map(n=>`<button class="k" data-per="${n}" aria-pressed="${period===n}">${t('lastDays',{n})}</button>`).join('')}</div><div class="bigfig play">${figs(v,full)}</div>${!S.length?`<p class="rest">${t('noRecent')}</p>`:z.length?`<p class="rest">${t('notWorked')} <b>${z.map(k=>t('m_'+k)).join(', ')}</b></p>`:''}${musRows(v,full)}`}
+function mpickSheet(el,c){const e=db.custom.find(e=>e.id===c.ex),m=musOf(c.ex)||[[],[]],st={};m[0].forEach(k=>st[k]=1);m[1].forEach(k=>st[k]=2);
+  el.innerHTML=`<header><div><h1>${esc(e.n)}</h1><p>${t('pickHelp')}</p></div><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header><div class="bigfig pk"></div><div class="chips"></div><div class="foot"><button class="cta">${t('saveB')}</button></div>`;
+  const up=()=>{const v={};Object.keys(st).forEach(k=>{if(st[k])v[k]=st[k]===1?1:.12});el.querySelector('.pk').innerHTML=figs(v,1);
+    el.querySelector('.chips').innerHTML=Object.keys(MT).map(k=>`<button class="c-${MT[k]} n${st[k]||0}" data-m="${k}" aria-label="${t('m_'+k)}${st[k]?', '+t(st[k]===1?'main':'second'):''}">${t('m_'+k)}</button>`).join('');
+    on(el,'[data-m]',d=>{buzz();st[d.m]=((st[d.m]||0)+1)%3;up()})};up();
+  el.querySelector('.cta').onclick=()=>{const g=n=>Object.keys(MT).filter(k=>st[k]===n);e.m=[g(1),g(2)];save();back()}}
 function typeSheet(el){
   el.innerHTML=`<header><h1>${t('whichSession')}</h1><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header><div class="types">${Object.entries(TYPES).map(([k,n])=>{const l=sorted().find(s=>s.t===k);return`<button class="t-${k}" data-t="${k}"><b>${n}</b><span>${l?agoTxt(l.d):t('never')}</span></button>`}).join('')}</div>`;
   on(el,'[data-t]',d=>{buzz();create(d.t,[])})}
@@ -124,14 +142,13 @@ function session(id){
   const s=get(id),prev=sorted().find(p=>p.t===s.t&&p.id!==id&&(p.d<s.d||(p.d===s.d&&(p.at||0)<(s.at||0)))),live=ago(s.d)<=1;
   const todo=live&&prev?prev.x.filter(x=>!s.x.some(y=>y.ex===x.ex)):[];
   $('#screen').innerHTML=`<div class="top t-${s.t}"><button class="icon" id="bk" aria-label="${t('back')}">${I.back}</button><button class="pill" id="dt">${dayName(s.d)}${I.down}</button><button class="icon" id="rm" aria-label="${t('delSession')}">${I.trash}</button></div>
-  <div class="scroll t-${s.t}" id="body" data-v="session"><h1 style="padding-top:14px">${TYPES[s.t]}</h1>
-  <div class="bar big" role="img" aria-label="${t('nExercises',{n:s.x.length})}">${s.x.map((x,i)=>plate(x,i===fresh)).join('')}</div>
+  <div class="scroll t-${s.t}" id="body" data-v="session"><div class="hd"><div><h1>${TYPES[s.t]}</h1><div class="bar big" role="img" aria-label="${t('nExercises',{n:s.x.length})}">${s.x.map((x,i)=>plate(x,i===fresh)).join('')}</div></div><button class="two beat" id="mus" aria-label="${t('worked')}">${figs(volume(s.x),8,fresh>=0&&musOf(s.x[fresh].ex)?new Set(musOf(s.x[fresh].ex).flat()):null)}</button></div>
   ${s.x.map((x,i)=>{const e=EX(x.ex),u=x.min==null&&(e.e==='haltere'||e.e==='cote')?t('e_'+e.e):'';return`<button class="ex t-${e.t}" data-i="${i}"><u></u><span><strong>${esc(e.n)}</strong>${x.f?`<small>${feel(x.f)}</small>`:''}</span><span class="v">${vol(x)}<small>${load(x)}${u?' '+u:''}</small></span></button>`}).join('')}
   ${!s.x.length&&!todo.length?`<p class="empty">${t('firstEx')}</p>`:''}
   ${todo.length?`<h2 class="sec">${t('likeLast',{d:dayRaw(prev.d)})}</h2>${todo.map(x=>`<div class="again t-${EX(x.ex).t}"><button data-e="${x.ex}"><strong>${esc(EX(x.ex).n)}</strong><small>${line(x)}</small></button><button class="plus" data-q="${x.ex}" aria-label="${t('addSame',{e:esc(EX(x.ex).n)})}">${I.plus}</button></div>`).join('')}`:''}
   ${live?'':`<button class="link" id="redo" style="margin-top:14px">${t('redo')}</button>`}</div>
   <div class="foot t-${s.t}">${live&&s.x.length?`<button class="cta quiet" id="ok">${t('done')}</button>`:''}<button class="cta c" id="add">${t('addEx')}</button></div>`;
-  fresh=-1;const r=$('#screen');
+  fresh=-1;const r=$('#screen');$('#mus').onclick=()=>go({v:'mus',id});
   $('#bk').onclick=back;if($('#ok'))$('#ok').onclick=()=>{back();toast(t('saved'))};
   $('#dt').onclick=()=>go({v:'date',id});$('#add').onclick=()=>go({v:'pick',id,t:s.t});
   $('#rm').onclick=()=>{db.sessions=db.sessions.filter(y=>y!==s);save();stack=[{v:'home'}];render();toast(t('deletedN',{n:1}),()=>{db.sessions.push(s);save();render()})};
@@ -178,20 +195,23 @@ function editSheet(el,c){
   el.classList.add('t-'+e.t);
   const put=x=>{if(isNew){s.x.push(x);fresh=s.x.length-1}else s.x[c.i]=x;s.at=s.at||Date.now();save();buzz(14);popTo('session')};
   const head=sub=>`<header><div><h1>${esc(e.n)}</h1>${sub?`<p>${sub}</p>`:''}</div><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header>`;
+  const own=db.custom.some(x=>x.id===c.ex),mu=own&&musOf(c.ex),mlink=own?`<div class="hint"><button class="link" id="mk2">${mu&&mu.flat().length?esc(mu.flat().map(k=>t('m_'+k)).join(' + ')):t('pickMus')}</button></div>`:'';
+  const toPick=keep=>{const b=el.querySelector('#mk2');if(b)b.onclick=()=>{c.keep=keep();go({v:'mpick',ex:c.ex})}};
   const foot=`<div class="foot" style="padding-top:18px">${isNew?'':`<button class="cta quiet" id="del" aria-label="${t('delEx')}">${I.trash}</button>`}<button class="cta c" id="go"></button></div>`;
   const wire=()=>{const d=el.querySelector('#del');if(d)d.onclick=()=>{const[x]=s.x.splice(c.i,1);save();popTo('session');toast(t('exDeleted'),()=>{s.x.splice(c.i,0,x);save();render()})}};
   const num2=(k,t,o)=>`<div class="f"><h2><span>${t}</span></h2><div class="load"><button data-${k}="-1">−${num(o.jump)}</button><output id="${k}"></output><button data-${k}="1">+${num(o.jump)}</button></div><div id="${k}r"></div></div>`;
   const src=isNew?l&&l.x:s.x[c.i],sub=l?agoTxt(l.s.d)+(lang==='fr'?' : ':': ')+line(l.x):'';
   if(e.t==='cardio'){
-    let m=src?src.min:20,k=src?src.km||0:0;const M={step:1,jump:5,max:180,maj:10},K={step:.5,jump:.5,max:60,maj:10};
-    el.innerHTML=head(sub)+num2('m',t('duration'),M)+num2('k',t('distance'),K)+foot;
+    let m=src?src.min:20,k=src?src.km||0:0;if(c.keep)({m,k}=c.keep);const M={step:1,jump:5,max:180,maj:10},K={step:.5,jump:.5,max:60,maj:10};
+    el.innerHTML=head(sub)+mlink+num2('m',t('duration'),M)+num2('k',t('distance'),K)+foot;
     const up=()=>{el.querySelector('#m').innerHTML=`${m}<small>min</small>`;el.querySelector('#k').innerHTML=`${num(k)}<small>km</small>`;el.querySelector('#go').textContent=t(isNew?'addV':'saveV',{v:`${m} min${k?`, ${num(k)} km`:''}`})};
     const am=ruler(el.querySelector('#mr'),{...M,val:m,set:v=>{m=Math.max(1,v);up()}}),ak=ruler(el.querySelector('#kr'),{...K,val:k,set:v=>{k=v;up()}});
     on(el,'[data-m]',d=>{m=Math.max(1,Math.min(180,m+5*d.m));am(m);up()});on(el,'[data-k]',d=>{k=Math.max(0,Math.min(60,k+.5*d.k));ak(k);up()});
-    el.querySelector('#go').onclick=()=>put({ex:c.ex,min:m,km:k});up();wire();return}
+    el.querySelector('#go').onclick=()=>put({ex:c.ex,min:m,km:k});up();wire();toPick(()=>({m,k}));return}
   let sets=src?src.s.map(x=>({...x})):S(4,10,q.start),f=isNew?0:src.f||0,cursor=ws({s:sets}).length>1||new Set(sets.map(x=>x.r)).size>1?0:-1;
+  if(c.keep)({sets,f,cursor}=c.keep);
   const max=Math.max(...sets.map(x=>x.w)),easy=isNew&&l&&l.x.f===1;
-  el.innerHTML=head(sub)+`<div class="f"><h2>${t('sets')}</h2><div class="seg" id="n">${[1,2,3,4,5,6].map(i=>`<button class="k" data-n="${i}">${i}</button>`).join('')}</div><div id="per"></div></div>
+  el.innerHTML=head(sub)+mlink+`<div class="f"><h2>${t('sets')}</h2><div class="seg" id="n">${[1,2,3,4,5,6].map(i=>`<button class="k" data-n="${i}">${i}</button>`).join('')}</div><div id="per"></div></div>
   <div class="f" style="padding-top:4px"><h2>${t('repsT')}</h2><div class="strip">${Array.from({length:30},(_,i)=>`<button class="k" data-r="${i+1}">${i+1}</button>`).join('')}</div></div>
   <div class="f" style="padding-top:18px"><h2><span>${t('w_'+e.e)}</span></h2><div class="load"><button data-w="-1">−${num(q.jump)}</button><output id="w"></output><button data-w="1">+${num(q.jump)}</button></div><div id="wr"></div></div>
   ${easy?`<div class="hint"><button class="link" id="easy" style="color:var(--c)">${t('wasEasy',{w:num(max+q.jump)})}</button></div>`:''}
@@ -217,16 +237,16 @@ function editSheet(el,c){
   on(el,'[data-w]',d=>{buzz();const v=Math.max(0,Math.min(q.max,A().w+q.jump*d.w));at(v);apply({w:v})});
   if(easy)el.querySelector('#easy').onclick=()=>{sets.forEach(x=>x.w=Math.min(q.max,x.w+q.jump));at(A().w);up();el.querySelector('#easy').parentNode.remove()};
   el.querySelector('#go').onclick=()=>put({ex:c.ex,s:sets,...(f?{f}:{})});
-  up();center();wire()}
+  up();center();wire();toPick(()=>({sets,f,cursor}))}
 /* export et import CSV. En-têtes fixes, valeurs dans la langue de l'app ; l'import accepte toutes les langues.
    une ligne par série, pour rester lisible dans Excel ou Google Sheets */
-const COLS=['seance','date','type','exercice','categorie','poids_compte','serie','repetitions','poids_kg','duree_min','distance_km','ressenti'];
+const COLS=['seance','date','type','exercice','categorie','poids_compte','serie','repetitions','poids_kg','duree_min','distance_km','ressenti','muscles'];
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’`]/g,"'").trim().toLowerCase();
 function toCSV(){
   const q=v=>{v=String(v==null?'':v);return/[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},R=[COLS];
-  sorted().reverse().forEach(s=>s.x.forEach(x=>{const e=EX(x.ex),a=[s.id,s.d,TYPES[s.t],e.n,TYPES[e.t]],f=feel(x.f);
-    if(x.min!=null)R.push([...a,'','','','',x.min,x.km?csvNum(x.km):'',f]);
-    else x.s.forEach((z,i)=>R.push([...a,t('e_'+e.e),i+1,z.r,csvNum(z.w),'','',f]))}));
+  sorted().reverse().forEach(s=>s.x.forEach(x=>{const e=EX(x.ex),a=[s.id,s.d,TYPES[s.t],e.n,TYPES[e.t]],f=feel(x.f),mu=e.m?e.m.map(l=>l.join(' ')).join(' / '):'';
+    if(x.min!=null)R.push([...a,'','','','',x.min,x.km?csvNum(x.km):'',f,mu]);
+    else x.s.forEach((z,i)=>R.push([...a,t('e_'+e.e),i+1,z.r,csvNum(z.w),'','',f,mu]))}));
   return'\ufeff'+R.map(l=>l.map(q).join(';')).join('\r\n')+'\r\n'}
 function parseCSV(t){
   t=t.replace(/^\ufeff/,'').replace(/^sep=.\r?\n/i,'');const h=t.split(/\r?\n/)[0],sep=[';','\t',','].sort((a,b)=>h.split(b).length-h.split(a).length)[0];
@@ -255,7 +275,7 @@ function readCSV(txt){
     const cardio=e?e.t==='cardio':ct==='cardio';
     if(cardio?!min:!r)return no(cardio?'x_min':'x_reps');
     if(!cardio&&g('poids_kg')&&w==null)return no('x_w');
-    if(!e){e={id:'c'+Date.now()+'-'+custom.length,n:nm,e:Object.keys(EQ).find(k=>any('e_'+k,g('poids_compte')))||'total',t:ct,g:'Tes exercices'};custom.push(e)}
+    if(!e){e={id:'c'+Date.now()+'-'+custom.length,n:nm,e:Object.keys(EQ).find(k=>any('e_'+k,g('poids_compte')))||'total',t:ct,g:'Tes exercices'};if(g('muscles')){const m=g('muscles').split('/').map(l=>l.trim().split(/\s+/).filter(k=>MT[k]));if(m.flat().length)e.m=[m[0],m[1]||[]]}custom.push(e)}
     const k=(g('seance')||'')+'|'+d+'|'+ty;let s=seen.get(k);
     if(!s){const own=/^s\d+(-\d+)?$/.test(g('seance')),id=own?g('seance'):`s${Date.now()}-${seen.size}`,ts=+(id.match(/^s(\d{12,})/)||[])[1]||0;s={id,d,t:ty,x:[]};if(ts)s.at=ts;seen.set(k,s)}
     const f=[1,2,3].find(i=>any('f'+i,g('ressenti')))||0,F=f?{f}:{};
