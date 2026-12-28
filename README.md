@@ -59,7 +59,11 @@ to type is the name of an exercise that is not in the list yet.
   <img src="docs/screenshots/languages.png" alt="Language settings: phone language or one of six languages" width="200">
 </p>
 
-*The sessions in the screenshots are sample data.*
+<p>
+  <img src="docs/screenshots/widgets.png" alt="The three widgets: muscles worked over 30 days, next suggested session, and the current week" width="600">
+</p>
+
+*The app screenshots use sample data. The widgets picture is a rendering, in French, with my own sessions.*
 
 ## Install
 

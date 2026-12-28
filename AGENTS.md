@@ -7,7 +7,7 @@
 - Le moins d'appuis et de saisie clavier possible. Seule la création d'un exercice demande d'écrire.
 - Interface sobre, moderne, intuitive, avec thème sombre et clair selon le téléphone.
 - Les séances des utilisateurs ne doivent jamais être perdues lors d'une mise à jour.
-- Le dépôt est public : jamais de clé de signature, de mot de passe ni de séances personnelles dedans. Les exemples viennent de `tests/exemple.json`.
+- Le dépôt est public : jamais de clé de signature, de mot de passe ni de séances personnelles dedans. Les exemples viennent de `tests/exemple.json`. Seule exception, acceptée par le propriétaire : `docs/screenshots/widgets.png`, un rendu fait à la main, à remplacer si les widgets changent.
 
 ## Organisation
 
