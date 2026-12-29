@@ -54,7 +54,7 @@
 
 ## Widgets
 
-- Quatre widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`, `Kcal` (dépense du jour, sport compris : seulement une flamme, le nombre et le mot « calories »). Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
+- Quatre widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`, `Kcal` (dépense du jour, sport compris : seulement le nombre, le mot « calories » dessous et une grande flamme en fond, choisie par le propriétaire parmi 14 essais). Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
 - `widgetData()` (coach.js) envoie les séances récentes et les textes déjà traduits à chaque enregistrement. Android ne calcule que ce qui dépend du jour et redessine à minuit.
 - `Muscles` : période (7 ou 30 jours) gardée par widget, dans les préférences `p<id>`. Couleurs volontairement plus vives que dans l'app.
 - `Next` : fond neutre comme l'app (jamais un aplat de couleur, refusé par le propriétaire), sans corps ; la couleur du type ne sert qu'au titre, aux repères et à la flèche ; les lignes se partagent la hauteur.

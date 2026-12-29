@@ -180,7 +180,7 @@ public abstract class Widgets extends AppWidgetProvider {
     }
   }
 
-  /** Calories du jour, sport compris : une flamme, le nombre et le mot « calories », dans la police de l'app. */
+  /** Calories du jour, sport compris : le nombre et le mot « calories » dans la police de l'app, devant une grande flamme. */
   public static class Kcal extends Widgets {
     @Override RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException {
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_kcal);
@@ -194,13 +194,14 @@ public abstract class Widgets extends AppWidgetProvider {
       }
       String shown = text, word = d.optString("cal", "calories");
       Typeface font = c.getResources().getFont(R.font.chiffres);
-      image(c, v, R.id.body, dark -> number(c, font, shown, word, dark));
+      image(c, v, R.id.body, dark -> number(font, shown, word, dark));
       v.setContentDescription(R.id.body, shown + " " + word);
       v.setOnClickPendingIntent(android.R.id.background, open(c, "kcal", 16));
       return v;
     }
 
-    private static Bitmap number(Context c, Typeface font, String text, String word, boolean dark) {
+    /** Le nombre et le mot, alignés à gauche ; la flamme du fond est dans la mise en page. */
+    private static Bitmap number(Typeface font, String text, String word, boolean dark) {
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
       p.setTypeface(font);
       p.setTextSize(120);
@@ -209,18 +210,16 @@ public abstract class Widgets extends AppWidgetProvider {
       Rect r = new Rect();
       p.getTextBounds("0", 0, 1, r);
       Paint q = new Paint(p);
-      q.setTextSize(48);
+      q.setTextSize(46);
       q.setLetterSpacing(0);
       q.setColor(dark ? 0xff9aa0ac : 0xff5f6571);
-      int fw = 82, fh = 120, tall = 150, x = fw + 28;
-      Bitmap b = Bitmap.createBitmap(x + (int) Math.ceil(Math.max(p.measureText(text), q.measureText(word))) + 4, tall, Bitmap.Config.ARGB_8888);
+      // jamais plus étroit qu'un nombre à quatre chiffres : la taille des lettres reste la même
+      float wide = Math.max(p.measureText("2 000"), Math.max(p.measureText(text), q.measureText(word) + 3));
+      int base = 4 + r.height();
+      Bitmap b = Bitmap.createBitmap((int) Math.ceil(wide) + 4, base + 62, Bitmap.Config.ARGB_8888);
       Canvas g = new Canvas(b);
-      Drawable f = c.getDrawable(R.drawable.w_flame).mutate();
-      f.setBounds(0, (tall - fh) / 2, fw, (tall + fh) / 2);
-      f.setTint(color("push", dark));
-      f.draw(g);
-      g.drawText(text, x, 4 - r.top, p);
-      g.drawText(word, x + 3, 146, q);
+      g.drawText(text, 0, base - r.bottom, p);
+      g.drawText(word, 3, base + 58, q);
       return b;
     }
   }
