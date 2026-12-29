@@ -7,9 +7,10 @@ const arcs=d=>d.replace(/a([^a-zA-Z]*)/g,(_,a)=>{const o=[],n=/^[\s,]*([-+]?(?:\
   while(a.trim()){const m=a.match([3,4].includes(o.length%7)?f:n);if(!m)throw Error('arc : '+a);o.push(m[1]);a=a.slice(m[0].length)}
   if(o.length%7)throw Error('arc incomplet');return'a'+o.join(' ')});
 for(const s in B)for(const k in B[s])B[s][k]=arcs(B[s][k]);
+// une marge de 22,5 autour du corps (648 x 1268) laisse la place au contour
 const file=(name,x,paths)=>fs.writeFileSync(`${R}android/res/drawable/corps_${name}.xml`,`<?xml version="1.0" encoding="utf-8"?>
 <!-- généré par corps.mjs ; tracés © 2022 ELABBASSI Hicham, licence MIT -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="162dp" android:height="317dp" android:viewportWidth="648" android:viewportHeight="1268"><group android:translateX="${-x}" android:translateY="-84">
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="173dp" android:height="328dp" android:viewportWidth="693" android:viewportHeight="1313"><group android:translateX="${22.5-x}" android:translateY="-61.5">
 ${paths}
 </group></vector>
 `);

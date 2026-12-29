@@ -391,7 +391,7 @@ public abstract class Widgets extends AppWidgetProvider {
     int id = c.getResources().getIdentifier("corps_" + side + "_" + name, "drawable", c.getPackageName());
     if (id == 0) return false;
     Drawable d = c.getDrawable(id).mutate();
-    d.setBounds(x, PAD, x + W, PAD + H);
+    d.setBounds(x - PAD, 0, x + W + PAD, H + 2 * PAD); // le dessin a la même marge, pour ne pas couper le contour
     d.setTint(argb);
     d.draw(g);
     return true;
