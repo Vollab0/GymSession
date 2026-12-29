@@ -1,10 +1,12 @@
-// Estimation des calories. Profil : db.me = {kg, cm, age, sex:'h'|'f', act:0..2}.
+// Estimation des calories. Profil : db.me = {kg, cm, age, sex:'h'|'f', steps}.
 // Intensités (MET) : 2024 Adult Compendium of Physical Activities. Marche et course : équations de l'ACSM, sur le plat.
 // Métabolisme de base : Mifflin-St Jeor. On affiche les calories EN PLUS du repos, pour pouvoir les ajouter à la dépense du jour.
 const HEAVY=['squat','hack','presse','sdt','rdl','bulgare','fentes','hip']; // grands mouvements, 5 MET ; le reste de la musculation, 3,5
 const METS={velo:6,rameur:5,ellip:5,escalier:9,corde:11,natation:5.8,tapis:7,course:7};
 const SET_MIN=3; // minutes par série, repos compris : l'app ne connaît pas la durée des séances
-const ACT=[1.4,1.55,1.7]; // vie courante hors sport : plutôt assis, mixte, souvent debout
+// vie courante hors sport, par nombre de pas : part du métabolisme de base (digestion, gestes, station debout), la marche s'ajoute
+const LEVELS=[[2000,1.2],[4000,1.25],[6000,1.3],[8000,1.35],[10000,1.4]];
+const stepsOf=m=>m.steps||[4000,8000,10000][m.act||0]; // la 2.0 n'avait que trois niveaux
 const FOOT=['tapis','course'],NODIST=['escalier','corde'];
 const speed=x=>x.km&&x.min?Math.round(x.km/x.min*600)/10:0;
 const bmr=m=>10*m.kg+6.25*m.cm-5*m.age+(m.sex==='f'?-161:5);
@@ -18,7 +20,8 @@ const mins=x=>x.min!=null?x.min:x.s.length*SET_MIN;
 // arrondi à 5 : plus précis serait trompeur
 function burn(x){const m=db.me;if(!m)return 0;return Math.max(0,Math.round((met(x)*m.kg-bmr(m)/24)*mins(x)/60/5)*5)}
 const burnS=s=>s.x.reduce((a,x)=>a+burn(x),0),onDay=d=>sorted().filter(s=>s.d===d).reverse();
-const base=()=>Math.round(bmr(db.me)*ACT[db.me.act]/10)*10,adult=()=>db.me.age>=18;
+// marche : 0,5 kcal nette par kg et par km (ACSM), un pas valant 0,414 fois la taille
+const base=(m=db.me)=>{const p=stepsOf(m),k=LEVELS.find(l=>l[0]===p)[1];return Math.round((bmr(m)*k+p*m.cm*.414/1e5*.5*m.kg)/10)*10},adult=()=>db.me.age>=18;
 const big=n=>n.toLocaleString(LANGS[li][2]),kcal=n=>big(n)+' kcal';
 /* réglage par règle : − valeur + et graduations */
 function dial(box,{val,min=0,unit,label,set,...o}){
@@ -51,16 +54,18 @@ function kcalSheet(el,c){
   el.querySelector('#kp').onclick=()=>go({v:'me'})}
 /* profil */
 function meSheet(el,c){
-  const m=c.m=c.m||{kg:70,cm:175,age:25,sex:'h',act:0,...db.me};
+  const m=c.m=c.m||(db.me?{...db.me}:{kg:70,cm:175,age:25,sex:'h',steps:6000});
+  m.steps=stepsOf(m);delete m.act;
   const seg=(k,L)=>`<div class="seg txt rf" style="padding:0 20px">${L.map(([v,n])=>`<button class="k" data-g="${k}" data-v="${v}" aria-pressed="${String(m[k])===String(v)}">${n}</button>`).join('')}</div>`;
   el.innerHTML=`<header><div><h1>${t('me')}</h1><p>${t('meHelp')}</p></div><button class="icon" data-x aria-label="${t('close')}">${I.close}</button></header>
   <div class="f" id="dkg"></div><div class="f" id="dcm"></div><div class="f" id="dag"></div>
-  <div class="f"><h2>${t('meSex')}</h2>${seg('sex',[['h',t('meM')],['f',t('meF')]])}</div><div class="f"><h2>${t('meAct')}</h2>${seg('act',[[0,t('act0')],[1,t('act1')],[2,t('act2')]])}</div>
+  <div class="f"><h2>${t('meSex')}</h2>${seg('sex',[['h',t('meM')],['f',t('meF')]])}</div><div class="f"><h2>${t('meAct')}</h2><div class="lv" role="radiogroup">${LEVELS.map(([p],i)=>`<button data-g="steps" data-v="${p}" role="radio" aria-checked="${m.steps===p}"><strong>${t('lv'+i)}</strong><span>${t(i===0?'stepsMax':i===4?'stepsMin':'stepsN',{p:big(p)})}</span></button>`).join('')}</div><p class="eq" id="est" aria-live="polite"></p></div>
   <div class="foot" style="padding-top:18px"><button class="cta" id="ok2">${t('saveB')}</button></div>`;
-  dial(el.querySelector('#dkg'),{label:t('meKg'),unit:'kg',val:m.kg,min:30,max:200,step:.5,jump:1,maj:10,set:v=>m.kg=v});
-  dial(el.querySelector('#dcm'),{label:t('meCm'),unit:'cm',val:m.cm,min:120,max:220,step:1,jump:1,maj:10,set:v=>m.cm=v});
-  dial(el.querySelector('#dag'),{label:t('meAge'),unit:t('years'),val:m.age,min:15,max:90,step:1,jump:1,maj:10,set:v=>m.age=v});
-  on(el,'[data-g]',(d,b)=>{buzz();m[d.g]=d.g==='act'?+d.v:d.v;el.querySelectorAll(`[data-g="${d.g}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  const est=()=>el.querySelector('#est').innerHTML=[m.age>=18?t('estDay',{k:kcal(base(m))}):'',t('estRun')].filter(Boolean).join('<br>');est();
+  dial(el.querySelector('#dkg'),{label:t('meKg'),unit:'kg',val:m.kg,min:30,max:200,step:.5,jump:1,maj:10,set:v=>{m.kg=v;est()}});
+  dial(el.querySelector('#dcm'),{label:t('meCm'),unit:'cm',val:m.cm,min:120,max:220,step:1,jump:1,maj:10,set:v=>{m.cm=v;est()}});
+  dial(el.querySelector('#dag'),{label:t('meAge'),unit:t('years'),val:m.age,min:15,max:90,step:1,jump:1,maj:10,set:v=>{m.age=v;est()}});
+  on(el,'[data-g]',(d,b)=>{buzz();m[d.g]=d.g==='steps'?+d.v:d.v;el.querySelectorAll(`[data-g="${d.g}"]`).forEach(x=>x.setAttribute(d.g==='steps'?'aria-checked':'aria-pressed',x===b));est()});
   el.querySelector('#ok2').onclick=()=>{const first=!db.me;db.me=m;save();buzz(14);stack.pop();if(first&&cur().v==='home')go({v:'kcal',d:today()});else render()}}
 /* saisie d'un cardio : durée, puis vitesse ou distance ; l'autre est calculée */
 function cardioEdit(el,c,{src,isNew,head,mlink,foot,put,wire,toPick}){

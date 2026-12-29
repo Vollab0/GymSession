@@ -2,7 +2,7 @@
 import asyncio,pathlib
 from playwright.async_api import async_playwright
 ICI=pathlib.Path(__file__).resolve().parent
-INIT='if(!localStorage.getItem("seances-v1"))localStorage.setItem("seances-v1",JSON.stringify('+(ICI/'exemple.json').read_text().replace('{','{"lang":"en","me":{"kg":75,"cm":180,"age":28,"sex":"h","act":0},',1)+'))'
+INIT='if(!localStorage.getItem("seances-v1"))localStorage.setItem("seances-v1",JSON.stringify('+(ICI/'exemple.json').read_text().replace('{','{"lang":"en","me":{"kg":75,"cm":180,"age":28,"sex":"h","steps":6000},',1)+'))'
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()

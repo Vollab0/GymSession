@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 2.0, Android 8 or later, about 390 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+(version 2.1, Android 8 or later, about 390 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -33,10 +33,10 @@ to type is the name of an exercise that is not in the list yet.
 - **Suggested sessions**: the app picks the type of session you have left aside the longest and builds it from your usual exercises
   and your last weights. One tap adds it for today.
 - **Reminders** (off by default): a notification after 1 to 4 days without a session, at the time you choose. Tap it to open the suggested session.
-- **Three home screen widgets**: the muscles worked over the last 7 or 30 days, the next suggested session, and your week day by day
-  with a button to add a session. Long press the home screen, then Widgets, then Gym Session.
+- **Four home screen widgets**: the muscles worked over the last 7 or 30 days, the next suggested session, your week day by day
+  with a button to add a session, and a small one with the calories of the day. Long press the home screen, then Widgets, then Gym Session.
 - **Calories**: an estimate per exercise, per session and per day, from your weight, height, age and sex. The day view adds
-  what your body burns without exercise.
+  what your body burns without exercise, based on your usual number of steps.
 - **Speed and distance**: for cardio, enter either one with the duration and the other is worked out.
 - **How it felt**: easy, right weight or hard. After an "easy", the app suggests a heavier weight next time.
 - **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own. For yours, the muscles are guessed from the name
@@ -64,7 +64,7 @@ to type is the name of an exercise that is not in the list yet.
 </p>
 
 <p>
-  <img src="docs/screenshots/widgets.png" alt="The three widgets: muscles worked over 30 days, next suggested session, and the current week" width="600">
+  <img src="docs/screenshots/widgets.png" alt="Three of the widgets: muscles worked over 30 days, next suggested session, and the current week" width="600">
 </p>
 
 *The app screenshots use sample data. The widgets picture is a rendering, in French, with my own sessions.*

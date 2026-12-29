@@ -22,4 +22,6 @@
   <string name="w_x_d6">S</string>
   <string name="w_x_d7">D</string>
   <string name="w_x_days30">30 giorni</string>
+  <string name="w_kcal">Calorie</string>
+  <string name="w_kcal_d">Calorie bruciate oggi, sport compreso</string>
 </resources>

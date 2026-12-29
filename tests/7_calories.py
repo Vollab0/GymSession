@@ -25,13 +25,17 @@ async def main():
     print('préremplie:',await G());await g.tap('#dq [data-j="1"]');print('vitesse +0,5:',await G());await g.tap('#dm [data-j="1"]');print('durée +5, vitesse gardée:',await G());await cap(g,'cardio')
     await g.tap('[data-q=k]');print('vue distance:',await G());await g.tap('#dm [data-j="-1"]');print('durée -5 dans cette vue:',await G());await g.tap('#dq [data-j="1"]');print('distance +0,5:',await G());await g.tap('#dm [data-j="1"]');print('durée +5, distance gardée:',await G())
     await g.tap('#go');print('ligne:',(await g.inner_text('.ex')).replace('\n',' | '));print('CSV aller-retour:',await g.evaluate("(()=>{const w=db.sessions.flatMap(s=>s.x).filter(x=>x.km).map(x=>x.km+'').sort().join();const c=toCSV();db.sessions=[];const r=readCSV(c);return w===r.neu.flatMap(s=>s.x).filter(x=>x.km).map(x=>x.km+'').sort().join()})()"))
-    g=await page({**EX,'me':{'kg':60,'cm':165,'age':16,'sex':'f','act':0}});await g.tap('#kday');print('moins de 18 ans, pas de total:',await g.locator('.tot').count())
+    g=await page({**EX,'me':{'kg':60,'cm':165,'age':16,'sex':'f','steps':4000}});await g.tap('#kday');print('moins de 18 ans, pas de total:',await g.locator('.tot').count())
+    P={'kg':85,'cm':173,'age':23,'sex':'h'}
+    print('5 niveaux, 85 kg 1,73 m 23 ans (attendu 2250 2400 2550 2700 2850):',await g.evaluate("p=>LEVELS.map(l=>base({...p,steps:l[0]}))",P))
+    g=await page({**EX,'me':{**P,'act':0}});print('profil de la 2.0 repris:',await g.evaluate('base()'));await g.evaluate("go({v:'me'})");print('  coché:',(await g.inner_text('.lv [aria-checked=true]')).replace('\n',' '))
+    await g.locator('.lv button').nth(4).tap();await g.wait_for_timeout(200);print('  en direct:',(await g.inner_text('#est')).split('\n')[0]);await g.evaluate("document.querySelector('.sheet').scrollTop=9999");await cap(g,'niveaux');await g.tap('#ok2');print('  enregistré:',await g.evaluate('JSON.stringify(db.me)'))
     g=await page(EX);await g.tap('#khide');print('invite masquée:',await g.locator('.kc').count())
     for l in ('fr','en','es','de','it','pt'):
-      g=await page({**EX,'lang':l,'me':{'kg':75,'cm':180,'age':25,'sex':'h','act':1}},360,760)
+      g=await page({**EX,'lang':l,'me':{'kg':75,'cm':180,'age':25,'sex':'h','steps':8000}},360,760)
       for v in ("{v:'home'}","{v:'me'}","{v:'kcal',d:'2026-12-21'}","{v:'session',id:'s5'}","{v:'edit',id:'s5',i:0,ex:'tapis'}"):
         await g.evaluate("stack=[{v:'home'}]"+("" if 'home' in v else f";stack.push({{v:'session',id:'s5'}});stack.push({v})" if 'edit' in v else f";stack.push({v})")+";render()")
-        o=await g.evaluate("[...document.querySelectorAll('.cta,.seg button,.wkh span,.kc strong,.load output,.kcl')].filter(e=>{const r=document.createRange();r.selectNodeContents(e);const T=[...r.getClientRects()].map(q=>Math.round(q.top));return e.scrollWidth>e.clientWidth+1||(e.matches('.cta,.seg button,.wkh span,.kcl')&&new Set(T).size>1)}).map(e=>e.className+':'+e.textContent)")
+        o=await g.evaluate("[...document.querySelectorAll('.cta,.seg button,.lv strong,.lv span,.wkh span,.kc strong,.load output,.kcl')].filter(e=>{const r=document.createRange();r.selectNodeContents(e);const T=[...r.getClientRects()].map(q=>Math.round(q.top));return e.scrollWidth>e.clientWidth+1||(e.matches('.cta,.seg button,.lv strong,.lv span,.wkh span,.kcl')&&new Set(T).size>1)}).map(e=>e.className+':'+e.textContent)")
         if o: print('  déborde',l,v,o)
     print('erreurs JS:',err);await b.close()
 asyncio.run(main())

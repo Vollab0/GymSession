@@ -49,17 +49,18 @@
 
 - Calories nettes (en plus du repos) : `MET × poids × durée − métabolisme de base sur cette durée`, arrondies à 5. Ainsi elles s'ajoutent à la dépense du jour sans compter le repos deux fois.
 - MET du Compendium 2024 ; marche et course selon la vitesse avec les équations de l'ACSM. Musculation : 3 minutes par série, repos compris, sans tenir compte du poids soulevé.
-- Dépense du jour : Mifflin-St Jeor × 1,4 / 1,55 / 1,7, plus le sport. Masquée avant 18 ans. C'est une dépense, jamais un objectif ni un régime.
+- Dépense du jour : Mifflin-St Jeor × 1,2 à 1,4 selon 5 niveaux de pas (2 000 à 10 000), plus la marche de ces pas, plus le sport. Masquée avant 18 ans. C'est une dépense, jamais un objectif ni un régime.
 - Cardio : seuls `min` et `km` sont enregistrés, la vitesse est recalculée. Quand la durée change, la dernière valeur saisie (vitesse ou distance) est gardée.
 
 ## Widgets
 
-- Trois widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`. Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
+- Quatre widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`, `Kcal` (dépense du jour, sport compris : seulement une flamme et le nombre). Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
 - `widgetData()` (coach.js) envoie les séances récentes et les textes déjà traduits à chaque enregistrement. Android ne calcule que ce qui dépend du jour et redessine à minuit.
 - `Muscles` : période (7 ou 30 jours) gardée par widget, dans les préférences `p<id>`. Couleurs volontairement plus vives que dans l'app.
 - `Next` : fond neutre comme l'app (jamais un aplat de couleur, refusé par le propriétaire), sans corps ; la couleur du type ne sert qu'au titre, aux repères et à la flèche ; les lignes se partagent la hauteur.
 - Les textes du sélecteur et des aperçus sont dans `res/values*/strings.xml`, en 6 langues.
 - `node android/corps.mjs` régénère les `corps_*.xml` si `body.js` change ; `python3 android/apercus.py` refait les images d'aperçu.
+- `Kcal` dessine le nombre avec `res/font/chiffres.ttf`, extrait de la police de l'app par `python3 android/police.py` (chiffres seulement).
 - Une mise en page de widget n'accepte que certaines vues (pas de `Space` ni de `View`). Les erreurs sortent dans logcat sous `GymSession`.
 
 ## Lien entre l'interface et Android
@@ -70,7 +71,7 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 - `exportFile(nom, texte)` : Android répond par `onExported(ok)`, ou rien si l'utilisateur annule.
 - `importFile()` : Android répond par `onImported(base64)`, ou `null` si le fichier est illisible.
 - `setWidgets(json)` : données des widgets.
-- `launchType()` renvoie `push`, `pull`, `legs` (séance proposée), `recap`, `recap30`, `add` ou `home`, selon la notification ou le widget touché.
+- `launchType()` renvoie `push`, `pull`, `legs` (séance proposée), `recap`, `recap30`, `kcal`, `add` ou `home`, selon la notification ou le widget touché.
 - `setReminders(json, canal)`, `testReminder(...)`, `notifState()`, `askNotif()` et `openNotifSettings()` : rappels. Android signale un changement d'autorisation par `onNotifState()`.
 - Le bouton retour appelle `appBack()`, qui renvoie `false` quand il faut quitter l'app.
 
@@ -80,7 +81,7 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 
 - Séance : `{id, d: 'AAAA-MM-JJ', t: 'push'|'pull'|'legs'|'cardio', x: [...], at}`
 - Musculation : `{ex, s: [{r: reps, w: kg}], f}`. Cardio : `{ex, min, km, f}`.
-- `me` : profil `{kg, cm, age, sex: 'h'|'f', act: 0|1|2}`, absent tant qu'il n'est pas rempli. `meHide` : invitation masquée.
+- `me` : profil `{kg, cm, age, sex: 'h'|'f', steps: 2000|4000|6000|8000|10000}` (la 2.0 enregistrait `act: 0|1|2`, encore lu), absent tant qu'il n'est pas rempli. `meHide` : invitation masquée.
 - `f` : 1 Facile, 2 Bon poids, 3 Dur.
 - `custom` : exercices créés par l'utilisateur ou par un import. `m: [[principaux], [secondaires]]` seulement si l'utilisateur a choisi les muscles, sinon ils sont devinés d'après le nom.
 

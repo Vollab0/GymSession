@@ -22,4 +22,6 @@
   <string name="w_x_d6">S</string>
   <string name="w_x_d7">D</string>
   <string name="w_x_days30">30 dias</string>
+  <string name="w_kcal">Calorias</string>
+  <string name="w_kcal_d">Calorias gastas hoje, com o exercício</string>
 </resources>

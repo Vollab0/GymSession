@@ -22,4 +22,6 @@
   <string name="w_x_d6">S</string>
   <string name="w_x_d7">S</string>
   <string name="w_x_days30">30 Tage</string>
+  <string name="w_kcal">Kalorien</string>
+  <string name="w_kcal_d">Heute verbrannte Kalorien, Sport inbegriffen</string>
 </resources>

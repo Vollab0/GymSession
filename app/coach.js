@@ -38,7 +38,8 @@ const brief=y=>{const w=Math.max(...y.s.map(z=>z.w));return vol(y)+(w?`, ${num(w
 function widgetData(){
   const form=(k,v={})=>[1,2].map(n=>t(k,{...v,n}).replace(String(n),'{n}')),ty=order()[0],x=suggest(ty),last=lastOf(ty),
     [n1,nn]=form('nSessions'),[w1,wn]=form('wWeek'),[s1,sn]=form('wSince');
-  return{s:db.sessions.filter(s=>s.x.length&&ago(s.d)<31).sort((a,b)=>(a.at||0)-(b.at||0)).map(s=>({d:s.d,t:s.t,n:s.x.length,v:volume(s.x)})),
+  return{s:db.sessions.filter(s=>s.x.length&&ago(s.d)<31).sort((a,b)=>(a.at||0)-(b.at||0)).map(s=>({d:s.d,t:s.t,n:s.x.length,v:volume(s.x),k:db.me?burnS(s):0})),
+    kc:db.me?{base:adult()?base():0,sep:big(2400).replace(/\d/g,'').replace('\u202f','\u00a0')}:null,
     next:{t:ty,name:TYPES[ty],last:last||null,s0:last?t('wToday'):t('never'),s1,sn,x:x.slice(0,5).map(y=>[EX(y.ex).n,brief(y)])},
     mt:MT,wd:[1,2,3,4,5,6,7].map(i=>fmt('2024-01-0'+i,{weekday:'narrow'})),
     days:t('lastDays',{n:7}),days30:t('lastDays',{n:30}),n0:t('nSessions',{n:0}),n1,nn,w0:t('wWeek0'),w1,wn,worked:t('worked'),see:t('wSee'),add:t('addSession')}}
@@ -57,6 +58,7 @@ function sugSheet(el,c){
   el.querySelector('#take').onclick=()=>{buzz(14);create(c.t,keep().map(x=>({ex:x.ex,s:x.s})));toast(t('sugAdded'))}}
 // appelé quand on touche une notification ou un widget
 window.onSuggest=ty=>{
+  if(ty==='kcal'){sel=null;while(stack.length>1)back();if(mode==='body')mode='list';render();return go(db.me?{v:'kcal',d:today()}:{v:'me'})}
   if(ty==='recap'||ty==='recap30'||ty==='add'||ty==='home'){if(ty!=='add'&&ty!=='home')period=ty==='recap30'?30:7;sel=null;while(stack.length>1)back();mode=ty.startsWith('recap')?'body':mode==='body'?'list':mode;return ty==='add'?go({v:'type'}):render()}
   if(!KEYM[ty])return;sel=null;while(stack.length>1)back();if(mode==='body')mode='list';go({v:'sug',t:ty})};
 /* réglage des rappels */

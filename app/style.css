@@ -178,3 +178,7 @@ svg{display:block}
 .mix{display:flex;gap:2px;height:14px;margin-bottom:8px}.mix i{background:var(--c,var(--bar))}.mix i:first-child{border-radius:4px 0 0 4px}.mix i:last-child{border-radius:0 4px 4px 0}.mix i:only-child{border-radius:4px}
 .kr{padding:10px 0;min-height:60px}
 .eq{padding:12px 20px 0;text-align:center;color:var(--mute);font-weight:560;min-height:58px}
+.lv{margin:0 20px;display:grid;gap:6px}
+.lv button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 16px;border-radius:14px;background:var(--surface)}
+.lv strong{font-weight:600;font-size:17px}.lv span{color:var(--mute);font-size:15px}
+.lv [aria-checked=true]{background:var(--ink);color:var(--bg)}.lv [aria-checked=true] span{color:inherit;opacity:.75}
