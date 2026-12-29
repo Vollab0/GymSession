@@ -205,6 +205,7 @@ meSex:['Sexe, pour le calcul','Sex, for the calculation','Sexo, para el cálculo
 meM:['Homme','Male','Hombre','Mann','Uomo','Homem'],
 meF:['Femme','Female','Mujer','Frau','Donna','Mulher'],
 meAct:['Une journée type, sans le sport','A typical day, without exercise','Un día normal, sin deporte','Ein typischer Tag, ohne Sport','Una giornata tipo, senza sport','Um dia típico, sem exercício'],
+calWord:['calories','calories','calorías','Kalorien','calorie','calorias'],
 lv0:['Très calme','Very quiet','Muy tranquilo','Sehr ruhig','Molto tranquilla','Muito calmo'],
 lv1:['Calme','Quiet','Tranquilo','Ruhig','Tranquilla','Calmo'],
 lv2:['Modéré','Moderate','Moderado','Mittel','Moderata','Moderado'],
