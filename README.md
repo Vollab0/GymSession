@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 2.1.6, Android 8 or later, about 510 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+(version 2.1.7, Android 8 or later, about 510 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">

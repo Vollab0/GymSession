@@ -10,7 +10,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -330,9 +329,9 @@ public abstract class Widgets extends AppWidgetProvider {
 
   private static int vivid(String type, boolean dark) {
     switch (type) {
-      case "push": return dark ? 0xfa4b43 : 0xf93a2e;
-      case "pull": return dark ? 0x43a2f5 : 0x1f78ff;
-      default: return dark ? 0xf4ae24 : 0xffb800;
+      case "push": return dark ? 0xffff4d42 : 0xfff2382d;
+      case "pull": return dark ? 0xff3fa9ff : 0xff1f86f5;
+      default: return dark ? 0xffffc02b : 0xffffb000;
     }
   }
 
@@ -352,41 +351,35 @@ public abstract class Widgets extends AppWidgetProvider {
     else v.setImageViewBitmap(id, draw.draw(dark(c)));
   }
 
-  private static final int W = 288, H = 564, GAP = 20, PAD = 10;
+  private static final int W = 288, H = 564, GAP = 27, PAD = 10;
 
   private static Bitmap draw(Context c, JSONObject types, Map<String, Double> vol, boolean dark) throws JSONException {
     Bitmap out = Bitmap.createBitmap(2 * W + GAP + 2 * PAD, H + 2 * PAD, Bitmap.Config.ARGB_8888);
     Canvas g = new Canvas(out);
-    // intensité relative au muscle le plus travaillé : lisible de loin, sur 7 comme sur 30 jours
-    double top = 1;
-    for (double n : vol.values()) top = Math.max(top, n);
-    int grey = dark ? 0xff4b4a48 : 0xffe3e4e7;
-    Map<String, Bitmap> layers = new HashMap<>(); // un calque par couleur, donc un seul halo à calculer par couleur
+    // couleurs pleines, sans dégradé selon le volume : à cette taille, seul « travaillé ou non » se lit
+    int grey = dark ? 0xff5e5c59 : 0xffcdcfd4;
+    Map<String, Bitmap> layers = new HashMap<>(); // un calque par couleur
     for (int n = 0; n < 2; n++) {
       String side = n == 0 ? "front" : "back";
       int x = PAD + n * (W + GAP);
-      part(c, g, side, "contour", dark ? 0xffb5b3ae : 0xff8d929c, x);
-      part(c, g, side, "fond", dark ? 0xff1b1b1a : 0xffffffff, x);
+      part(c, g, side, "contour", dark ? 0xffb9b7b2 : 0xff70757f, x);
+      part(c, g, side, "fond", dark ? 0xff2b2a28 : 0xffffffff, x);
       part(c, g, side, "neutre", grey, x);
       for (Iterator<String> k = types.keys(); k.hasNext(); ) {
         String m = k.next(), type = types.getString(m);
-        Double v = vol.get(m);
-        if (v == null) { part(c, g, side, m, grey, x); continue; }
+        if (!vol.containsKey(m)) { part(c, g, side, m, grey, x); continue; }
         Bitmap layer = layers.get(type);
         if (layer == null) layers.put(type, layer = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888));
-        part(c, new Canvas(layer), side, m, (int) (255 * (.6 + .4 * v / top)) << 24 | vivid(type, dark), x);
+        part(c, new Canvas(layer), side, m, vivid(type, dark), x);
       }
     }
-    Paint blur = new Paint(), p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    blur.setMaskFilter(new BlurMaskFilter(16, BlurMaskFilter.Blur.NORMAL));
-    for (Map.Entry<String, Bitmap> e : layers.entrySet()) {
-      int[] at = new int[2];
-      Bitmap glow = e.getValue().extractAlpha(blur, at);
-      p.setColor(vivid(e.getKey(), dark) | (dark ? 0xe6000000 : 0x73000000));
-      g.drawBitmap(glow, at[0], at[1], p);
-      glow.recycle();
+    // muscles épaissis d'un pixel tout autour, pour affiner les traits sombres entre eux
+    Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+    for (Bitmap b : layers.values()) {
+      for (int a = 0; a < 8; a++) g.drawBitmap(b, 1.1f * (float) Math.cos(a * Math.PI / 4), 1.1f * (float) Math.sin(a * Math.PI / 4), p);
+      g.drawBitmap(b, 0, 0, p);
+      b.recycle();
     }
-    for (Bitmap b : layers.values()) { g.drawBitmap(b, 0, 0, null); b.recycle(); }
     // quatre dessins par widget : Android refuse au-delà d'une fois et demie l'écran
     DisplayMetrics m = c.getResources().getDisplayMetrics();
     double k = Math.sqrt(1.2 * m.widthPixels * m.heightPixels / (4. * out.getWidth() * out.getHeight()));

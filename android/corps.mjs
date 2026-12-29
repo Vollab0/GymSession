@@ -15,6 +15,6 @@ ${paths}
 `);
 for(const s of ['front','back']){
   const x=s==='front'?38:762,d=Object.values(B[s]).join(' '),line=w=>`<path android:strokeColor="#fff" android:strokeWidth="${w}" android:strokeLineJoin="round" android:pathData="${d}"/>`;
-  file(s+'_contour',x,line(30));file(s+'_fond',x,line(23).replace('<path','<path android:fillColor="#fff"'));
+  file(s+'_contour',x,line(37));file(s+'_fond',x,line(26).replace('<path','<path android:fillColor="#fff"'));
   for(const k in B[s])file(`${s}_${k==='_'?'neutre':k}`,x,`<path android:fillColor="#fff" android:pathData="${B[s][k]}"/>`);
 }
