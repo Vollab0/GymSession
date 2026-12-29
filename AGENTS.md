@@ -16,6 +16,7 @@
   - `i18n.js` : tous les textes, groupes musculaires et noms d'exercices, en 6 langues (fr, en, es, de, it, pt).
   - `body.js` : tracés du corps (licence MIT, à créditer). `muscles.js` : muscles de chaque exercice, devinette pour les exercices créés, calcul du volume, dessin.
   - `coach.js` : séances proposées, textes et calendrier des rappels, écrans associés.
+  - `calories.js` : profil, estimation des calories, écran de la journée, saisie du cardio.
   - `app.js` : écrans, gestes, export et import CSV.
   - `style.css`, `archivo.woff2` (police Archivo).
 - `android/` : enveloppe native minimale (une activité Java avec une WebView, `Reminders.java` pour les notifications, `Widgets.java` pour les widgets), sans Gradle ni AndroidX.
@@ -44,6 +45,13 @@
 - L'alarme doit rester exacte : avec `setAndAllowWhileIdle`, Android s'autorisait plus d'un jour de retard.
 - Au toucher d'une notification, la page vient lire le type avec `launchType()`, à son démarrage ou sur `onLaunch()`. Ne pas lui pousser le type : elle peut ne pas être encore chargée.
 
+## Calories
+
+- Calories nettes (en plus du repos) : `MET × poids × durée − métabolisme de base sur cette durée`, arrondies à 5. Ainsi elles s'ajoutent à la dépense du jour sans compter le repos deux fois.
+- MET du Compendium 2024 ; marche et course selon la vitesse avec les équations de l'ACSM. Musculation : 3 minutes par série, repos compris, sans tenir compte du poids soulevé.
+- Dépense du jour : Mifflin-St Jeor × 1,4 / 1,55 / 1,7, plus le sport. Masquée avant 18 ans. C'est une dépense, jamais un objectif ni un régime.
+- Cardio : seuls `min` et `km` sont enregistrés, la vitesse est recalculée. Quand la durée change, la dernière valeur saisie (vitesse ou distance) est gardée.
+
 ## Widgets
 
 - Trois widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`. Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
@@ -68,10 +76,11 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 
 ## Données
 
-`{sessions, custom, lang, rem}`
+`{sessions, custom, lang, rem, me, meHide}`
 
 - Séance : `{id, d: 'AAAA-MM-JJ', t: 'push'|'pull'|'legs'|'cardio', x: [...], at}`
 - Musculation : `{ex, s: [{r: reps, w: kg}], f}`. Cardio : `{ex, min, km, f}`.
+- `me` : profil `{kg, cm, age, sex: 'h'|'f', act: 0|1|2}`, absent tant qu'il n'est pas rempli. `meHide` : invitation masquée.
 - `f` : 1 Facile, 2 Bon poids, 3 Dur.
 - `custom` : exercices créés par l'utilisateur ou par un import. `m: [[principaux], [secondaires]]` seulement si l'utilisateur a choisi les muscles, sinon ils sont devinés d'après le nom.
 
@@ -97,7 +106,7 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 ## Lancer les tests
 
     pip install playwright && playwright install chromium
-    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py && python3 4_langues.py && python3 5_muscles.py && python3 6_rappels.py
+    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py && python3 4_langues.py && python3 5_muscles.py && python3 6_rappels.py && python3 7_calories.py
 
 `2_import_apk.py` utilise des fichiers créés par `1_csv.py`. Ces tests simulent la partie Android ; l'APK se vérifie sur un téléphone.
 

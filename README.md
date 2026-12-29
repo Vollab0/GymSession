@@ -4,7 +4,7 @@
 the sets, the reps and the weight; next time, everything is already filled in.
 
 **[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 1.9, Android 8 or later, about 420 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+(version 2.0, Android 8 or later, about 390 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -35,6 +35,9 @@ to type is the name of an exercise that is not in the list yet.
 - **Reminders** (off by default): a notification after 1 to 4 days without a session, at the time you choose. Tap it to open the suggested session.
 - **Three home screen widgets**: the muscles worked over the last 7 or 30 days, the next suggested session, and your week day by day
   with a button to add a session. Long press the home screen, then Widgets, then Gym Session.
+- **Calories**: an estimate per exercise, per session and per day, from your weight, height, age and sex. The day view adds
+  what your body burns without exercise.
+- **Speed and distance**: for cardio, enter either one with the duration and the other is worked out.
 - **How it felt**: easy, right weight or hard. After an "easy", the app suggests a heavier weight next time.
 - **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own. For yours, the muscles are guessed from the name
   and can be changed by tapping the body.
@@ -49,6 +52,7 @@ to type is the name of an exercise that is not in the list yet.
   <img src="docs/screenshots/muscles.png" alt="Muscles trained over the last 7 days, on a body seen from the front and the back" width="260">
   <img src="docs/screenshots/session-muscles.png" alt="Muscles worked in one session, with the number of sets for each" width="260">
   <img src="docs/screenshots/suggested.png" alt="A suggested Legs session, with the exercises to keep or leave out" width="260">
+  <img src="docs/screenshots/calories.png" alt="Calories burned in a day, with the week and the detail of each exercise" width="260">
 </p>
 
 <p>
@@ -97,7 +101,7 @@ can also be written by hand. The app shows what it found before importing and sk
 | [`app/`](app/) | The whole interface in plain HTML, CSS and JavaScript: no framework, no dependency |
 | [`android/`](android/) | Three Java classes: the activity (WebView, storage, file picker, back button), the reminders and the widgets |
 | [`android/build.sh`](android/build.sh) | Builds and signs the APK with the Android SDK tools alone, without Gradle |
-| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles, reminders |
+| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles, reminders, calories |
 
 To try the interface without a phone, open `app/index.html` in a browser.
 
@@ -117,6 +121,7 @@ yourself cannot be installed over an official one: export your sessions, uninsta
 
 - The translations were written by an AI and have not been reviewed by native speakers.
 - Weights are in kilograms only.
+- Calories are a rough estimate, meant for adults. Weights use a fixed 3 minutes per set, rest included, and treadmill incline is ignored.
 - Some phones close background apps aggressively and may block or delay the reminders.
 - The muscles worked are a simple estimate: one set counts as one for the main muscles and half for the secondary ones.
 - Importing never updates a session that is already in the app, even if it was edited in the CSV file.
@@ -124,6 +129,7 @@ yourself cannot be installed over an official one: export your sessions, uninsta
 
 ## Credits
 
+- Calories: intensities from the [2024 Adult Compendium of Physical Activities](https://pacompendium.com), ACSM equations for walking and running, Mifflin-St Jeor equation for resting metabolism.
 - Body drawing: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by ELABBASSI Hicham, under the MIT License ([`app/LICENSE-body.txt`](app/LICENSE-body.txt)).
 - Font: [Archivo](https://fonts.google.com/specimen/Archivo), under the SIL Open Font License ([`app/OFL.txt`](app/OFL.txt)).
 

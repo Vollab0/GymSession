@@ -11,7 +11,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const csvNum=n=>String(Math.round(n*100)/100).replace('.',','),num=n=>lang==='en'?csvNum(n).replace(',','.'):csvNum(n);
 const buzz=(n=8)=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const ic=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={back:ic('<path d="M15 5l-7 7 7 7"/>'),close:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),cal:ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),more:ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/>'),up:ic('<path d="M12 15V4M8 8l4-4 4 4M5 15v4h14v-4"/>'),dl:ic('<path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4"/>'),bell:ic('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>'),globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),body:ic('<circle cx="12" cy="4.6" r="2.3"/><path d="M5 9.5c4 1.4 10 1.4 14 0M9.3 10.3V21M14.7 10.3V21M9.3 15.5h5.4"/>'),check:ic('<path d="M6 12.5l4 4 8-9" stroke-width="3"/>',18),list:ic('<path d="M5 7h14M5 12h14M5 17h14"/>'),trash:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),down:ic('<path d="M7 10l5 5 5-5"/>',18)};
+const I={back:ic('<path d="M15 5l-7 7 7 7"/>'),close:ic('<path d="M6 6l12 12M18 6L6 18"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),cal:ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),more:ic('<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/>'),up:ic('<path d="M12 15V4M8 8l4-4 4 4M5 15v4h14v-4"/>'),dl:ic('<path d="M12 4v11M8 11l4 4 4-4M5 15v4h14v-4"/>'),bell:ic('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>'),globe:ic('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),body:ic('<circle cx="12" cy="4.6" r="2.3"/><path d="M5 9.5c4 1.4 10 1.4 14 0M9.3 10.3V21M14.7 10.3V21M9.3 15.5h5.4"/>'),flame:ic('<path d="M12 3c.6 3.4 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.2 1-3.7 2.3-5 .3 1.7 1 2.5 1.9 2.9C10.4 8.5 10.7 5.5 12 3z"/>'),next:ic('<path d="M9 5l7 7-7 7"/>'),user:ic('<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/>'),check:ic('<path d="M6 12.5l4 4 8-9" stroke-width="3"/>',18),list:ic('<path d="M5 7h14M5 12h14M5 17h14"/>'),trash:ic('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),down:ic('<path d="M7 10l5 5 5-5"/>',18)};
 /* dates */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const D=s=>new Date(s+'T12:00:00'),today=()=>iso(new Date());
@@ -29,7 +29,7 @@ const kg=(w,e)=>e==='corps'?(w?`+${num(w)} kg`:t('e_corps')):`${num(w)} kg`;
 const ws=x=>[...new Set(x.s.map(s=>s.w))];
 const reps=x=>{const r=[...new Set(x.s.map(s=>s.r))];return r.length===1?`${x.s.length} × ${r[0]}`:x.s.map(s=>s.r).join(', ')};
 function vol(x){return x.min!=null?`${x.min} min`:reps(x)}
-function load(x){if(x.min!=null)return x.km?`${num(x.km)} km`:'';const e=EX(x.ex).e,w=ws(x);return w.length===1?kg(w[0],e):w.map(num).join(` ${t('then')} `)+' kg'}
+function load(x){if(x.min!=null)return x.km?`${num(x.km)} km, ${num(speed(x))} km/h`:'';const e=EX(x.ex).e,w=ws(x);return w.length===1?kg(w[0],e):w.map(num).join(` ${t('then')} `)+' kg'}
 const line=x=>[vol(x),load(x)].filter(Boolean).join(', ');
 const feel=f=>f?t('f'+f):'';
 const plate=(x,n)=>`<i class="t-${EX(x.ex).t}${n?' new':''}" style="--s:${x.min!=null?Math.min(1,.4+x.min/75):Math.min(1,.28+x.s.length*.15)}"></i>`;
@@ -45,7 +45,7 @@ function back(){
   render();return true}
 window.appBack=back; // bouton retour Android
 addEventListener('keydown',e=>e.key==='Escape'&&back());
-const SHEETS={type:typeSheet,pick:pickSheet,edit:editSheet,date:dateSheet,create:createSheet,data:dataSheet,mus:musSheet,mpick:mpickSheet,sug:sugSheet,rem:remSheet,lang:langSheet,imp:impSheet};
+const SHEETS={type:typeSheet,pick:pickSheet,edit:editSheet,date:dateSheet,create:createSheet,data:dataSheet,mus:musSheet,mpick:mpickSheet,sug:sugSheet,rem:remSheet,kcal:kcalSheet,me:meSheet,lang:langSheet,imp:impSheet};
 function render(){
   const c=cur(),base=[...stack].reverse().find(v=>!SHEETS[v.v]);
   const old=$('#body');if(old&&old.dataset.v==='home')homeY=old.scrollTop;
@@ -74,6 +74,7 @@ function home(){
       for(let i=1;i<=n;i++){const d=k+'-'+String(i).padStart(2,'0'),z=S.filter(z=>z.d===d),s=z[0],st=i===1?`style="grid-column:${off+1}"`:'';
         h+=`<div ${st}>${z.length>1?`<button data-day="${d}" style="background:linear-gradient(120deg,var(--${z[1].t}) 50%,var(--${s.t}) 50%)" aria-label="${t('nSessions',{n:z.length})}, ${i}">${i}</button>`:s?`<button class="t-${s.t}" data-s="${s.id}" aria-label="${TYPES[s.t]}, ${i}">${i}</button>`:`<em class="${d===today()?'today':''}">${i}</em>`}</div>`}
       h+='</div>'}}
+  if(mode==='list'&&!filter&&!sel)h=dayCard()+h;
   const vis=mode==='list'?S.map(s=>s.id):[],full=sel&&vis.every(i=>sel.has(i));opened=null;
   $('#screen').innerHTML=`${sel?`<div class="top"><button class="icon" id="unsel" aria-label="${t('quitSel')}">${I.close}</button><h1 class="cnt" aria-live="polite">${t('nSessions',{n:sel.size})}</h1><button class="allb" id="all">${t(full?'uncheckAll':'checkAll')}</button></div>`:`<div class="top"><h1 style="flex:1">${t(mode==='body'?'muscles':'sessions')}</h1><button class="icon" id="bd" aria-label="${t('muscles')}" aria-pressed="${mode==='body'}">${I.body}</button><button class="icon" id="mode" aria-label="${t(mode==='list'?'seeCal':'seeList')}">${mode==='list'?I.cal:I.list}</button><button class="icon" id="more" aria-label="${t('settings')}">${I.more}</button></div>`}
   <nav class="filters"${mode==='body'?' hidden':''}>${[['',t('all')],...Object.entries(TYPES)].map(([k,n])=>`<button data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</nav>
@@ -87,6 +88,7 @@ function home(){
   on($('#screen'),'[data-day]',d=>{mode='list';render();const s=sorted().find(s=>s.d===d.day&&(!filter||s.t===filter));$(`[data-s="${s.id}"]`).scrollIntoView({block:'center'})});
   if(sel){$('#unsel').onclick=back;$('#delsel').onclick=()=>remove([...sel]);
     $('#all').onclick=()=>{sel=full?null:new Set(vis);render()};return}
+  wireCard();
   $('#bd').onclick=()=>{mode=mode==='body'?'list':'body';render();$('#body').scrollTop=0};
   if(mode==='body'){isolate($('#screen'));on($('#screen'),'[data-per]',d=>{period=+d.per;render()})}
   $('#mode').onclick=()=>{mode=mode==='list'?'cal':'list';render();$('#body').scrollTop=0};
@@ -143,13 +145,13 @@ function session(id){
   const s=get(id),prev=sorted().find(p=>p.t===s.t&&p.id!==id&&(p.d<s.d||(p.d===s.d&&(p.at||0)<(s.at||0)))),live=ago(s.d)<=1;
   const todo=live&&prev?prev.x.filter(x=>!s.x.some(y=>y.ex===x.ex)):[];
   $('#screen').innerHTML=`<div class="top t-${s.t}"><button class="icon" id="bk" aria-label="${t('back')}">${I.back}</button><button class="pill" id="dt">${dayName(s.d)}${I.down}</button><button class="icon" id="rm" aria-label="${t('delSession')}">${I.trash}</button></div>
-  <div class="scroll t-${s.t}" id="body" data-v="session"><div class="hd"><div><h1>${TYPES[s.t]}</h1><div class="bar big" role="img" aria-label="${t('nExercises',{n:s.x.length})}">${s.x.map((x,i)=>plate(x,i===fresh)).join('')}</div></div><button class="two beat" id="mus" aria-label="${t('worked')}">${figs(volume(s.x),8,fresh>=0&&musOf(s.x[fresh].ex)?new Set(musOf(s.x[fresh].ex).flat()):null)}</button></div>
-  ${s.x.map((x,i)=>{const e=EX(x.ex),u=x.min==null&&(e.e==='haltere'||e.e==='cote')?t('e_'+e.e):'';return`<button class="ex t-${e.t}" data-i="${i}"><u></u><span><strong>${esc(e.n)}</strong>${x.f?`<small>${feel(x.f)}</small>`:''}</span><span class="v">${vol(x)}<small>${load(x)}${u?' '+u:''}</small></span></button>`}).join('')}
+  <div class="scroll t-${s.t}" id="body" data-v="session"><div class="hd"><div><h1>${TYPES[s.t]}</h1>${db.me&&s.x.length?`<button class="kcl" id="ks">${kcal(burnS(s))}</button>`:''}<div class="bar big" role="img" aria-label="${t('nExercises',{n:s.x.length})}">${s.x.map((x,i)=>plate(x,i===fresh)).join('')}</div></div><button class="two beat" id="mus" aria-label="${t('worked')}">${figs(volume(s.x),8,fresh>=0&&musOf(s.x[fresh].ex)?new Set(musOf(s.x[fresh].ex).flat()):null)}</button></div>
+  ${s.x.map((x,i)=>{const e=EX(x.ex),u=x.min==null&&(e.e==='haltere'||e.e==='cote')?t('e_'+e.e):'';return`<button class="ex t-${e.t}" data-i="${i}"><u></u><span><strong>${esc(e.n)}</strong>${x.f||db.me?`<small>${[feel(x.f),db.me?kcal(burn(x)):''].filter(Boolean).join(', ')}</small>`:''}</span><span class="v">${vol(x)}<small>${load(x)}${u?' '+u:''}</small></span></button>`}).join('')}
   ${!s.x.length&&!todo.length?`<p class="empty">${t('firstEx')}</p>`:''}
   ${todo.length?`<h2 class="sec">${t('likeLast',{d:dayRaw(prev.d)})}</h2>${todo.map(x=>`<div class="again t-${EX(x.ex).t}"><button data-e="${x.ex}"><strong>${esc(EX(x.ex).n)}</strong><small>${line(x)}</small></button><button class="plus" data-q="${x.ex}" aria-label="${t('addSame',{e:esc(EX(x.ex).n)})}">${I.plus}</button></div>`).join('')}`:''}
   ${live?'':`<button class="link" id="redo" style="margin-top:14px">${t('redo')}</button>`}</div>
   <div class="foot t-${s.t}">${live&&s.x.length?`<button class="cta quiet" id="ok">${t('done')}</button>`:''}<button class="cta c" id="add">${t('addEx')}</button></div>`;
-  fresh=-1;const r=$('#screen');$('#mus').onclick=()=>go({v:'mus',id});
+  fresh=-1;const r=$('#screen');$('#mus').onclick=()=>go({v:'mus',id});if($('#ks'))$('#ks').onclick=()=>go({v:'kcal',d:s.d});
   $('#bk').onclick=back;if($('#ok'))$('#ok').onclick=()=>{back();toast(t('saved'))};
   $('#dt').onclick=()=>go({v:'date',id});$('#add').onclick=()=>go({v:'pick',id,t:s.t});
   $('#rm').onclick=()=>{db.sessions=db.sessions.filter(y=>y!==s);save();stack=[{v:'home'}];render();toast(t('deletedN',{n:1}),()=>{db.sessions.push(s);save();render()})};
@@ -200,15 +202,9 @@ function editSheet(el,c){
   const toPick=keep=>{const b=el.querySelector('#mk2');if(b)b.onclick=()=>{c.keep=keep();go({v:'mpick',ex:c.ex})}};
   const foot=`<div class="foot" style="padding-top:18px">${isNew?'':`<button class="cta quiet" id="del" aria-label="${t('delEx')}">${I.trash}</button>`}<button class="cta c" id="go"></button></div>`;
   const wire=()=>{const d=el.querySelector('#del');if(d)d.onclick=()=>{const[x]=s.x.splice(c.i,1);save();popTo('session');toast(t('exDeleted'),()=>{s.x.splice(c.i,0,x);save();render()})}};
-  const num2=(k,t,o)=>`<div class="f"><h2><span>${t}</span></h2><div class="load"><button data-${k}="-1">−${num(o.jump)}</button><output id="${k}"></output><button data-${k}="1">+${num(o.jump)}</button></div><div id="${k}r"></div></div>`;
   const src=isNew?l&&l.x:s.x[c.i],sub=l?agoTxt(l.s.d)+(lang==='fr'?' : ':': ')+line(l.x):'';
   if(e.t==='cardio'){
-    let m=src?src.min:20,k=src?src.km||0:0;if(c.keep)({m,k}=c.keep);const M={step:1,jump:5,max:180,maj:10},K={step:.5,jump:.5,max:60,maj:10};
-    el.innerHTML=head(sub)+mlink+num2('m',t('duration'),M)+num2('k',t('distance'),K)+foot;
-    const up=()=>{el.querySelector('#m').innerHTML=`${m}<small>min</small>`;el.querySelector('#k').innerHTML=`${num(k)}<small>km</small>`;el.querySelector('#go').textContent=t(isNew?'addV':'saveV',{v:`${m} min${k?`, ${num(k)} km`:''}`})};
-    const am=ruler(el.querySelector('#mr'),{...M,val:m,set:v=>{m=Math.max(1,v);up()}}),ak=ruler(el.querySelector('#kr'),{...K,val:k,set:v=>{k=v;up()}});
-    on(el,'[data-m]',d=>{m=Math.max(1,Math.min(180,m+5*d.m));am(m);up()});on(el,'[data-k]',d=>{k=Math.max(0,Math.min(60,k+.5*d.k));ak(k);up()});
-    el.querySelector('#go').onclick=()=>put({ex:c.ex,min:m,km:k});up();wire();toPick(()=>({m,k}));return}
+cardioEdit(el,c,{src,isNew,head:head(sub),mlink,foot,put,wire,toPick});return}
   let sets=src?src.s.map(x=>({...x})):S(4,10,q.start),f=isNew?0:src.f||0,cursor=ws({s:sets}).length>1||new Set(sets.map(x=>x.r)).size>1?0:-1;
   if(c.keep)({sets,f,cursor}=c.keep);
   const max=Math.max(...sets.map(x=>x.w)),easy=isNew&&l&&l.x.f===1;
@@ -246,7 +242,7 @@ const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').rep
 function toCSV(){
   const q=v=>{v=String(v==null?'':v);return/[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},R=[COLS];
   sorted().reverse().forEach(s=>s.x.forEach(x=>{const e=EX(x.ex),a=[s.id,s.d,TYPES[s.t],e.n,TYPES[e.t]],f=feel(x.f),mu=e.m?e.m.map(l=>l.join(' ')).join(' / '):'';
-    if(x.min!=null)R.push([...a,'','','','',x.min,x.km?csvNum(x.km):'',f,mu]);
+    if(x.min!=null)R.push([...a,'','','','',x.min,x.km?String(x.km).replace('.',','):'',f,mu]);
     else x.s.forEach((z,i)=>R.push([...a,t('e_'+e.e),i+1,z.r,csvNum(z.w),'','',f,mu]))}));
   return'\ufeff'+R.map(l=>l.map(q).join(';')).join('\r\n')+'\r\n'}
 function parseCSV(t){
@@ -300,9 +296,11 @@ function dataSheet(el){const n=db.sessions.length;
   ${n?`<button class="act" id="ex">${I.up}<span><strong>${t('exportT')}</strong><small>${t('exportS',{n})}</small></span></button>`:''}
   ${N?'<button class="act" id="im">':'<label class="act" id="im">'}${I.dl}<span><strong>${t('importT')}</strong><small>${t('importS')}</small></span>${N?'</button>':`<input type="file" aria-label="${t('importT')}"></label>`}
   ${N&&N.setReminders?`<button class="act" id="rm1">${I.bell}<span><strong>${t('reminders')}</strong><small>${db.rem&&db.rem.on?t('remState',{d:t('nDays',{n:db.rem.every}),h:db.rem.time}):t('remOff')}</small></span></button>`:''}
+  <button class="act" id="me1">${I.user}<span><strong>${t('me')}</strong><small>${db.me?`${num(db.me.kg)} kg, ${db.me.cm} cm, ${db.me.age} ${t('years')}`:t('kAskS')}</small></span></button>
   <button class="act" id="lg">${I.globe}<span><strong>${t('language')}</strong><small>${LANGS[li][1]}</small></span></button></div>`;
   if(n)el.querySelector('#ex').onclick=doExport;
   if(el.querySelector('#rm1'))el.querySelector('#rm1').onclick=()=>go({v:'rem'});
+  el.querySelector('#me1').onclick=()=>go({v:'me'});
   el.querySelector('#lg').onclick=()=>go({v:'lang'});
   if(N)el.querySelector('#im').onclick=()=>N.importFile();
   else{const f=el.querySelector('input');f.onchange=async()=>{if(f.files[0])showImport(await f.files[0].arrayBuffer().catch(()=>null))}}}

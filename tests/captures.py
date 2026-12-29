@@ -2,7 +2,7 @@
 import asyncio,pathlib
 from playwright.async_api import async_playwright
 ICI=pathlib.Path(__file__).resolve().parent
-INIT='if(!localStorage.getItem("seances-v1"))localStorage.setItem("seances-v1",JSON.stringify('+(ICI/'exemple.json').read_text().replace('{','{"lang":"en",',1)+'))'
+INIT='if(!localStorage.getItem("seances-v1"))localStorage.setItem("seances-v1",JSON.stringify('+(ICI/'exemple.json').read_text().replace('{','{"lang":"en","me":{"kg":75,"cm":180,"age":28,"sex":"h","act":0},',1)+'))'
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
@@ -17,6 +17,7 @@ async def main():
     await g.tap('#add');await g.tap('#layer [data-e=di-halt]');await cap(g,'log-exercise');await g.tap('#go')
     await g.tap('[data-q=elev-lat]');await g.tap('#mus');await g.wait_for_timeout(1500);await cap(g,'session-muscles');await g.evaluate('appBack()')
     await g.evaluate("appBack()");await g.tap('#mode');await cap(g,'calendar');await g.tap('#mode')
+    await g.evaluate("go({v:'kcal',d:'2026-12-17'})");await cap(g,'calories');await g.evaluate('appBack()')
     await g.evaluate("onSuggest('legs')");await g.wait_for_timeout(1500);await cap(g,'suggested');await g.evaluate('appBack()')
     await g.evaluate("sel=new Set(['s6','s4']);render()");await cap(g,'select')
     await g.evaluate("sel=null;stack=[{v:'home'},{v:'lang'}];render()");await cap(g,'languages')
