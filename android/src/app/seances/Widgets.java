@@ -193,33 +193,32 @@ public abstract class Widgets extends AppWidgetProvider {
         text = n < 1000 ? "" + n : n / 1000 + k.getString("sep") + String.format(Locale.ROOT, "%03d", n % 1000);
       }
       String shown = text, word = d.optString("cal", "calories");
-      Typeface font = c.getResources().getFont(R.font.chiffres);
-      image(c, v, R.id.body, dark -> number(font, shown, word, dark));
+      Typeface bold = c.getResources().getFont(R.font.chiffres), soft = c.getResources().getFont(R.font.mot);
+      image(c, v, R.id.body, dark -> number(bold, soft, shown, word, dark));
       v.setContentDescription(R.id.body, shown + " " + word);
       v.setOnClickPendingIntent(android.R.id.background, open(c, "kcal", 16));
       return v;
     }
 
     /** Le nombre et le mot, alignés à gauche ; la flamme du fond est dans la mise en page. */
-    private static Bitmap number(Typeface font, String text, String word, boolean dark) {
+    private static Bitmap number(Typeface bold, Typeface soft, String text, String word, boolean dark) {
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-      p.setTypeface(font);
+      p.setTypeface(bold);
       p.setTextSize(120);
-      p.setLetterSpacing(-.035f);
-      p.setColor(dark ? 0xffeceef2 : 0xff16181d);
+      p.setColor(dark ? 0xffffffff : 0xff16181d);
       Rect r = new Rect();
       p.getTextBounds("0", 0, 1, r);
       Paint q = new Paint(p);
-      q.setTextSize(46);
-      q.setLetterSpacing(0);
-      q.setColor(dark ? 0xff9aa0ac : 0xff5f6571);
+      q.setTypeface(soft);
+      q.setTextSize(47);
+      q.setColor(dark ? 0xffa3a29f : 0xff5f6571);
       // jamais plus étroit qu'un nombre à quatre chiffres : la taille des lettres reste la même
-      float wide = Math.max(p.measureText("2 000"), Math.max(p.measureText(text), q.measureText(word) + 3));
+      float wide = Math.max(p.measureText("2 000"), Math.max(p.measureText(text), q.measureText(word)));
       int base = 4 + r.height();
-      Bitmap b = Bitmap.createBitmap((int) Math.ceil(wide) + 4, base + 62, Bitmap.Config.ARGB_8888);
+      Bitmap b = Bitmap.createBitmap((int) Math.ceil(wide) + 4, base + 67, Bitmap.Config.ARGB_8888);
       Canvas g = new Canvas(b);
       g.drawText(text, 0, base - r.bottom, p);
-      g.drawText(word, 3, base + 58, q);
+      g.drawText(word, 0, base + 62, q);
       return b;
     }
   }

@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 et plus : le coin est coupé par clipToOutline -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="62dp" android:height="80dp" android:viewportWidth="62" android:viewportHeight="80"><group android:scaleX="6.335" android:scaleY="6.335" android:translateX="-40.2" android:translateY="-19"><path android:fillColor="@color/w_flame" android:pathData="M12,3c0.6,3.4 5.5,5.6 5.5,10.6a5.5,5.5 0 0 1 -11,0c0,-2.2 1,-3.7 2.3,-5 0.3,1.7 1,2.5 1.9,2.9C10.4,8.5 10.7,5.5 12,3z"/></group></vector>
