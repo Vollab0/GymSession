@@ -94,7 +94,7 @@ public abstract class Widgets extends AppWidgetProvider {
       SpannableString s = new SpannableString(text);
       if (on) s.setSpan(new TypefaceSpan("sans-serif-medium"), 0, text.length(), 0);
       v.setTextViewText(view, s);
-      int color = on ? R.color.w_ink : R.color.w_mute;
+      int color = on ? R.color.w_ink : R.color.w_glass_mute;
       if (Build.VERSION.SDK_INT >= 31) v.setColor(view, "setTextColor", color);
       else {
         v.setTextColor(view, c.getColor(color));
@@ -243,7 +243,7 @@ public abstract class Widgets extends AppWidgetProvider {
       Paint q = new Paint(p);
       q.setTypeface(soft);
       q.setTextSize(47);
-      q.setColor(dark ? 0xffa3a29f : 0xff5f6571);
+      q.setColor(dark ? 0xffd0cfcb : 0xff3f444d);
       // jamais plus étroit qu'un nombre à quatre chiffres : la taille des lettres reste la même
       float wide = Math.max(p.measureText("2 000"), Math.max(p.measureText(text), q.measureText(word)));
       int base = 4 + r.height();
