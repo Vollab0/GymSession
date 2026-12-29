@@ -19,6 +19,9 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.style.TypefaceSpan;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -46,39 +49,68 @@ public abstract class Widgets extends AppWidgetProvider {
     private static final String PERIOD = "app.seances.PERIODE";
     @Override RemoteViews build(Context c, JSONObject d, int id, int w, int h) throws JSONException {
       RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_muscles);
-      int days = prefs(c).getInt("p" + id, 30), n = 0;
+      // les deux périodes sont dessinées d'avance : passer de l'une à l'autre est immédiat
+      body(c, v, R.id.b7, d, 7);
+      body(c, v, R.id.b30, d, 30);
+      String a = d.getString("days"), b = d.optString("days30", "30");
+      period(c, v, a, b, prefs(c).getInt("p" + id, 30));
+      if (Build.VERSION.SDK_INT >= 31) {
+        // modifiable : Android y ajoute l'état de l'interrupteur
+        v.setOnCheckedChangeResponse(R.id.pick, RemoteViews.RemoteResponse.fromPendingIntent(PendingIntent.getBroadcast(c, id * 100, choice(c, id, a, b),
+            PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)));
+        v.setContentDescription(R.id.pick, a + " / " + b);
+      } else for (int days : new int[] {7, 30}) v.setOnClickPendingIntent(days == 7 ? R.id.d7 : R.id.d30, PendingIntent.getBroadcast(c, id * 100 + days,
+          choice(c, id, a, b).putExtra("days", days), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+      show(v, R.id.head, h >= 150 && w >= 156);
+      v.setContentDescription(R.id.body, d.getString("worked"));
+      return v;
+    }
+
+    private static Intent choice(Context c, int id, String a, String b) {
+      return new Intent(c, Muscles.class).setAction(PERIOD).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("a", a).putExtra("b", b);
+    }
+
+    private static void body(Context c, RemoteViews v, int view, JSONObject d, int days) throws JSONException {
       Map<String, Double> vol = new HashMap<>();
       JSONArray s = d.getJSONArray("s");
       for (int i = 0; i < s.length(); i++) {
         long ago = ago(s.getJSONObject(i).getString("d"));
-        if (ago < 0 || ago >= days) continue;
-        n++;
-        add(vol, s.getJSONObject(i).getJSONObject("v"));
+        if (ago >= 0 && ago < days) add(vol, s.getJSONObject(i).getJSONObject("v"));
       }
       JSONObject types = d.getJSONObject("mt");
-      image(c, v, R.id.body, dark -> draw(c, types, vol, dark));
-      choice(c, v, R.id.d7, d.getString("days"), id, 7, days);
-      choice(c, v, R.id.d30, d.optString("days30", "30"), id, 30, days);
-      v.setTextViewText(R.id.count, count(d, "n", n));
-      show(v, R.id.count, w >= 230);
-      show(v, R.id.head, h >= 150);
-      v.setContentDescription(R.id.body, d.getString("worked"));
-      v.setOnClickPendingIntent(android.R.id.background, open(c, days == 30 ? "recap30" : "recap", days == 30 ? 15 : 11));
-      return v;
+      image(c, v, view, dark -> draw(c, types, vol, dark));
     }
 
-    private static void choice(Context c, RemoteViews v, int view, String text, int id, int days, int now) {
-      v.setTextViewText(view, text);
-      v.setInt(view, "setBackgroundResource", days == now ? R.drawable.w_today : 0);
-      v.setOnClickPendingIntent(view, PendingIntent.getBroadcast(c, id * 100 + days, new Intent(c, Muscles.class).setAction(PERIOD)
-          .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("days", days), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+    /** Tout ce qui change avec la période : la pastille, les textes, le corps montré (fondu dans la mise en page). */
+    private static void period(Context c, RemoteViews v, String a, String b, int days) {
+      if (Build.VERSION.SDK_INT >= 31) v.setCompoundButtonChecked(R.id.pick, days == 30);
+      label(c, v, R.id.d7, a, days == 7);
+      label(c, v, R.id.d30, b, days == 30);
+      v.setDisplayedChild(R.id.body, days == 30 ? 1 : 0);
+      v.setOnClickPendingIntent(android.R.id.background, open(c, days == 30 ? "recap30" : "recap", days == 30 ? 15 : 11));
+    }
+
+    private static void label(Context c, RemoteViews v, int view, String text, boolean on) {
+      SpannableString s = new SpannableString(text);
+      if (on) s.setSpan(new TypefaceSpan("sans-serif-medium"), 0, text.length(), 0);
+      v.setTextViewText(view, s);
+      int color = on ? R.color.w_ink : R.color.w_mute;
+      if (Build.VERSION.SDK_INT >= 31) v.setColor(view, "setTextColor", color);
+      else {
+        v.setTextColor(view, c.getColor(color));
+        v.setInt(view, "setBackgroundResource", on ? R.drawable.w_thumb : 0);
+      }
     }
 
     @Override public void onReceive(Context c, Intent i) {
       if (!PERIOD.equals(i.getAction())) { super.onReceive(c, i); return; }
       int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
-      prefs(c).edit().putInt("p" + id, i.getIntExtra("days", 30)).commit();
-      onUpdate(c, AppWidgetManager.getInstance(c), new int[] {id});
+      int days = Build.VERSION.SDK_INT >= 31 ? i.getBooleanExtra(RemoteViews.EXTRA_CHECKED, true) ? 30 : 7 : i.getIntExtra("days", 30);
+      prefs(c).edit().putInt("p" + id, days).commit();
+      // mise à jour partielle : rien n'est redessiné, les animations ne sont pas coupées
+      RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_muscles);
+      period(c, v, i.getStringExtra("a"), i.getStringExtra("b"), days);
+      AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(id, v);
     }
 
     @Override public void onDeleted(Context c, int[] ids) {
@@ -298,9 +330,9 @@ public abstract class Widgets extends AppWidgetProvider {
 
   private static int vivid(String type, boolean dark) {
     switch (type) {
-      case "push": return dark ? 0xff4438 : 0xf93a2e;
-      case "pull": return dark ? 0x3a8bff : 0x1f78ff;
-      default: return dark ? 0xffc50a : 0xffb800;
+      case "push": return dark ? 0xfa4b43 : 0xf93a2e;
+      case "pull": return dark ? 0x43a2f5 : 0x1f78ff;
+      default: return dark ? 0xf4ae24 : 0xffb800;
     }
   }
 
@@ -325,37 +357,40 @@ public abstract class Widgets extends AppWidgetProvider {
   private static Bitmap draw(Context c, JSONObject types, Map<String, Double> vol, boolean dark) throws JSONException {
     Bitmap out = Bitmap.createBitmap(2 * W + GAP + 2 * PAD, H + 2 * PAD, Bitmap.Config.ARGB_8888);
     Canvas g = new Canvas(out);
-    // couleurs plus vives que dans l'app, et intensité relative au muscle le plus travaillé : lisible de loin, sur 7 comme sur 30 jours
+    // intensité relative au muscle le plus travaillé : lisible de loin, sur 7 comme sur 30 jours
     double top = 1;
     for (double n : vol.values()) top = Math.max(top, n);
-    int ink = dark ? 0xeceef2 : 0x16181d, x = PAD;
-    for (String side : new String[] {"front", "back"}) {
-      part(c, g, side, "contour", (dark ? 0x9aa0ac : 0x5f6571) | 0x8c000000, x);
-      part(c, g, side, "fond", c.getColor(dark ? R.color.w_dark : R.color.w_light), x);
-      part(c, g, side, "neutre", ink | 0x12000000, x);
+    int grey = dark ? 0xff4b4a48 : 0xffe3e4e7;
+    Map<String, Bitmap> layers = new HashMap<>(); // un calque par couleur, donc un seul halo à calculer par couleur
+    for (int n = 0; n < 2; n++) {
+      String side = n == 0 ? "front" : "back";
+      int x = PAD + n * (W + GAP);
+      part(c, g, side, "contour", dark ? 0xffb5b3ae : 0xff8d929c, x);
+      part(c, g, side, "fond", dark ? 0xff1b1b1a : 0xffffffff, x);
+      part(c, g, side, "neutre", grey, x);
       for (Iterator<String> k = types.keys(); k.hasNext(); ) {
-        String m = k.next();
-        Double n = vol.get(m);
-        if (n == null) { part(c, g, side, m, ink | 0x12000000, x); continue; }
-        int rgb = vivid(types.getString(m), dark);
-        // halo : ombre floue du muscle, puis le muscle
-        Bitmap one = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888);
-        if (!part(c, new Canvas(one), side, m, 0xff000000 | rgb, x)) continue;
-        Paint blur = new Paint(), p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        blur.setMaskFilter(new BlurMaskFilter(16, BlurMaskFilter.Blur.NORMAL));
-        int[] at = new int[2];
-        Bitmap glow = one.extractAlpha(blur, at);
-        p.setColor(rgb | (dark ? 0xc0000000 : 0x80000000));
-        g.drawBitmap(glow, at[0], at[1], p);
-        p.setColor(0xff000000);
-        p.setAlpha((int) (255 * (.6 + .4 * n / top)));
-        g.drawBitmap(one, 0, 0, p);
-        glow.recycle();
-        one.recycle();
+        String m = k.next(), type = types.getString(m);
+        Double v = vol.get(m);
+        if (v == null) { part(c, g, side, m, grey, x); continue; }
+        Bitmap layer = layers.get(type);
+        if (layer == null) layers.put(type, layer = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888));
+        part(c, new Canvas(layer), side, m, (int) (255 * (.6 + .4 * v / top)) << 24 | vivid(type, dark), x);
       }
-      x += W + GAP;
     }
-    return out;
+    Paint blur = new Paint(), p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    blur.setMaskFilter(new BlurMaskFilter(16, BlurMaskFilter.Blur.NORMAL));
+    for (Map.Entry<String, Bitmap> e : layers.entrySet()) {
+      int[] at = new int[2];
+      Bitmap glow = e.getValue().extractAlpha(blur, at);
+      p.setColor(vivid(e.getKey(), dark) | (dark ? 0xe6000000 : 0x73000000));
+      g.drawBitmap(glow, at[0], at[1], p);
+      glow.recycle();
+    }
+    for (Bitmap b : layers.values()) { g.drawBitmap(b, 0, 0, null); b.recycle(); }
+    // quatre dessins par widget : Android refuse au-delà d'une fois et demie l'écran
+    DisplayMetrics m = c.getResources().getDisplayMetrics();
+    double k = Math.sqrt(1.2 * m.widthPixels * m.heightPixels / (4. * out.getWidth() * out.getHeight()));
+    return k >= 1 ? out : Bitmap.createScaledBitmap(out, (int) (out.getWidth() * k), (int) (out.getHeight() * k), true);
   }
 
   /** Dessine une partie du corps ; faux si elle n'existe pas de ce côté. */

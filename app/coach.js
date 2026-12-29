@@ -37,12 +37,12 @@ function plan(){
 const brief=y=>{const w=Math.max(...y.s.map(z=>z.w));return vol(y)+(w?`, ${num(w)} kg`:'')};
 function widgetData(){
   const form=(k,v={})=>[1,2].map(n=>t(k,{...v,n}).replace(String(n),'{n}')),ty=order()[0],x=suggest(ty),last=lastOf(ty),
-    [n1,nn]=form('nSessions'),[w1,wn]=form('wWeek'),[s1,sn]=form('wSince');
+    [w1,wn]=form('wWeek'),[s1,sn]=form('wSince');
   return{s:db.sessions.filter(s=>s.x.length&&ago(s.d)<31).sort((a,b)=>(a.at||0)-(b.at||0)).map(s=>({d:s.d,t:s.t,n:s.x.length,v:volume(s.x),k:db.me?burnS(s):0})),
     cal:t('calWord'),kc:db.me?{base:adult()?base():0,sep:big(2400).replace(/\d/g,'').replace('\u202f','\u00a0')}:null,
     next:{t:ty,name:TYPES[ty],last:last||null,s0:last?t('wToday'):t('never'),s1,sn,x:x.slice(0,5).map(y=>[EX(y.ex).n,brief(y)])},
     mt:MT,wd:[1,2,3,4,5,6,7].map(i=>fmt('2024-01-0'+i,{weekday:'narrow'})),
-    days:t('lastDays',{n:7}),days30:t('lastDays',{n:30}),n0:t('nSessions',{n:0}),n1,nn,w0:t('wWeek0'),w1,wn,worked:t('worked'),see:t('wSee'),add:t('addSession')}}
+    days:t('lastDays',{n:7}),days30:t('lastDays',{n:30}),w0:t('wWeek0'),w1,wn,worked:t('worked'),see:t('wSee'),add:t('addSession')}}
 function sync(){if(N&&N.setWidgets)try{N.setWidgets(JSON.stringify(widgetData()))}catch(e){}
   if(N&&N.setReminders)try{N.setReminders(JSON.stringify(plan()),t('reminders'))}catch(e){}}
 /* écran de la séance proposée */

@@ -2,4 +2,4 @@
 <resources>
   <color name="w_bg">@color/w_dark</color><color name="w_ink">#eceef2</color><color name="w_mute">#9aa0ac</color><color name="w_soft">#2b2f38</color>
   <color name="w_push">#ff6259</color><color name="w_pull">#5b9bff</color><color name="w_legs">#f7c331</color>
-<color name="w_glass">#e0262624</color><color name="w_glass_edge">#4dffffff</color></resources>
+<color name="w_glass">#e0262624</color><color name="w_track">#1fffffff</color><color name="w_thumb">#33ffffff</color><color name="w_thumb_edge">#40ffffff</color><color name="w_glass_edge">#4dffffff</color></resources>

@@ -8,8 +8,14 @@ with sync_playwright() as p:
   for th,dos,bg in (('light','drawable-nodpi','#ffffff'),('dark','drawable-night-nodpi','#1c1f25')):
     (R/'res'/dos).mkdir(exist_ok=True)
     g=b.new_page(viewport={'width':700,'height':620},color_scheme=th);g.goto((R.parent/'app/index.html').as_uri())
-    V=("#ff4438","#3a8bff","#ffc50a") if th=='dark' else ("#f93a2e","#1f78ff","#ffb800")
-    g.evaluate(f"document.documentElement.style.background='none';document.body.style.background='none';document.body.innerHTML=`<style>:root{{--bg:{bg};--push:{V[0]};--pull:{V[1]};--legs:{V[2]}}}</style><div id=z style='display:inline-flex;gap:20px;height:400px;padding:12px'>${{figs({{chest:11,df:10,tri:8,lat:9,bi:7,dr:5,trap:5,fore:4,quad:8,glut:8,ham:7,calf:4}},9)}}</div>`");g.locator('#z').screenshot(path=str(R/'res'/dos/'w_x_muscles.png'),omit_background=True)
+    V=("#fa4b43","#43a2f5","#f4ae24") if th=='dark' else ("#f93a2e","#1f78ff","#ffb800")
+    g.evaluate("document.documentElement.style.background='none';document.body.style.background='none'")
+    # mêmes couleurs, contours et halos que Widgets.draw
+    g.evaluate("""([V,dark])=>{const vol={chest:11,df:9,tri:8,trap:7,dr:6,quad:9,glut:9,ham:8,calf:6},T={push:V[0],pull:V[1],legs:V[2]},grey=dark?'#4b4a48':'#e3e4e7',C={push:'',pull:'',legs:''};let o='';
+      ['front','back'].forEach((s,n)=>{const B=BODY[s],x=n*693-(n?762:38),d=Object.values(B).join(' '),G=h=>`<g transform="translate(${x} -84)">${h}</g>`;
+        o+=G(`<path d="${d}" fill="none" stroke="${dark?'#b5b3ae':'#8d929c'}" stroke-width="30" stroke-linejoin="round"/><path d="${d}" fill="${dark?'#1b1b1a':'#fff'}" stroke="${dark?'#1b1b1a':'#fff'}" stroke-width="23" stroke-linejoin="round"/>`);
+        for(const k in B)vol[k]?C[MT[k]]+=G(`<path d="${B[k]}" fill="${T[MT[k]]}" fill-opacity="${.6+.4*vol[k]/11}"/>`):o+=G(`<path d="${B[k]}" fill="${grey}"/>`)});
+      const L=Object.keys(C);document.body.innerHTML=`<svg id=z style="display:block" width=422 height=400 viewBox="-22.5 -22.5 1386 1313"><filter id=h x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=22 /></filter>${o}${L.map(k=>`<g filter="url(#h)" opacity="${dark?.9:.45}">${C[k]}</g>`).join('')}${L.map(k=>C[k]).join('')}</svg>`}""",[V,th=='dark']);g.locator('#z').screenshot(path=str(R/'res'/dos/'w_x_muscles.png'),omit_background=True)
     rows=''.join(f"<div style='display:flex;justify-content:space-between;border-top:1px solid #80808040;padding:8px 0;font-weight:560'><span style='border-left:4px solid {V[1]};padding-left:12px'>{a}</span><span style='opacity:.7'>{b_}</span></div>" for a,b_ in (('Deadlift','4 × 6, 80 kg'),('Pull-ups','4 × 8'),('Hammer curl','3 × 12, 14 kg')))
     g.evaluate("([r,c])=>{document.body.innerHTML=`<div id=z style='width:320px;background:${c[0]};color:${c[1]};border-radius:26px;padding:16px 18px 8px;font-size:15px'><div style='font-size:28px;font-weight:700;color:${c[2]};padding-bottom:10px;line-height:1'>Pull</div>${r}</div>`}",[rows,[bg,'#eceef2' if th=='dark' else '#16181d',V[1]]]);g.locator('#z').screenshot(path=str(R/'res'/dos/'w_x_next.png'),omit_background=True)
     # calories : le texte seul (mise en page), puis le widget entier (sélecteur avant Android 12)
