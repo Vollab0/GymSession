@@ -7,7 +7,7 @@
 - Le moins d'appuis et de saisie clavier possible. Seule la création d'un exercice demande d'écrire.
 - Interface sobre, moderne, intuitive, avec thème sombre et clair selon le téléphone.
 - Les séances des utilisateurs ne doivent jamais être perdues lors d'une mise à jour.
-- Le dépôt est public : jamais de clé de signature, de mot de passe ni de séances personnelles dedans. Les exemples viennent de `tests/exemple.json`. Seule exception, acceptée par le propriétaire : `docs/screenshots/widgets.png`, un rendu fait à la main, à remplacer si les widgets changent.
+- Le dépôt est public : jamais de clé de signature, de mot de passe ni de séances personnelles dedans. Les exemples viennent de `tests/exemple.json`.
 
 ## Organisation
 
@@ -21,7 +21,7 @@
   - `style.css`, `archivo.woff2` (police Archivo).
 - `android/` : enveloppe native minimale (une activité Java avec une WebView, `Reminders.java` pour les notifications, `Widgets.java` pour les widgets), sans Gradle ni AndroidX.
 - `download/` : dernier APK signé, celui que les gens téléchargent.
-- `tests/` : tests Playwright (Python) et `captures.py`, qui refait les captures du README.
+- `tests/` : tests Playwright (Python), `captures.py`, qui refait les captures du README, et `image_widgets.py`, qui refait l'image des widgets.
 
 `app/index.html` s'ouvre directement dans un navigateur pour essayer l'interface.
 
@@ -115,6 +115,6 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 ## Publier une version
 
 1. Lancer les tests, puis augmenter la version dans le manifeste.
-2. Si l'interface a changé, lancer `python3 tests/captures.py`.
+2. Si l'interface a changé, lancer `python3 tests/captures.py` ; si les widgets ont changé, `python3 tests/image_widgets.py`.
 3. Construire et signer l'APK.
 4. Copier l'APK dans `download/GymSession.apk` (le lien du README pointe dessus) et mettre à jour le numéro de version dans le README.

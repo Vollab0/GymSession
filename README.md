@@ -64,10 +64,10 @@ to type is the name of an exercise that is not in the list yet.
 </p>
 
 <p>
-  <img src="docs/screenshots/widgets.png" alt="Three of the widgets: muscles worked over 30 days, next suggested session, and the current week" width="600">
+  <img src="docs/screenshots/widgets.png" alt="The four widgets: muscles worked over 7 days, calories of the day, next suggested session, and the current week" width="600">
 </p>
 
-*The app screenshots use sample data. The widgets picture is a rendering, in French, with my own sessions.*
+*All pictures use sample data. The widgets picture is a rendering.*
 
 ## Install
 
