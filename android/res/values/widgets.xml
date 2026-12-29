@@ -4,4 +4,4 @@
   <color name="w_bg">@color/w_light</color><color name="w_ink">#16181d</color><color name="w_mute">#5f6571</color><color name="w_soft">#e6e8ec</color>
   <color name="w_push">#f4574e</color><color name="w_pull">#4a8df5</color><color name="w_legs">#eeb51c</color>
   <dimen name="w_radius">24dp</dimen>
-<color name="w_glass">#a6ffffff</color><color name="w_glass_mute">#3f444d</color><color name="w_track">#14000000</color><color name="w_thumb">#ffffffff</color><color name="w_thumb_edge">#1f000000</color><color name="w_glass_edge">#24000000</color></resources>
+<color name="w_glass">#d9ffffff</color><color name="w_glass_mute">#3f444d</color><color name="w_track">#14000000</color><color name="w_thumb">#ffffffff</color><color name="w_thumb_edge">#1f000000</color><color name="w_glass_edge">#24000000</color></resources>
