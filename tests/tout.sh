@@ -2,7 +2,7 @@
 # Lance tous les tests et échoue si l'un d'eux signale un problème
 cd "$(dirname "$0")" && mkdir -p sortie || exit 1
 ko=0
-for t in [1-7]_*.py; do
+for t in [1-8]_*.py; do
   echo "== $t"
   if ! out=$(python3 "$t" 2>&1); then ko=1; fi
   echo "$out"

@@ -58,11 +58,20 @@ public class MainActivity extends Activity {
     web.evaluateJavascript("window.onLaunch&&onLaunch()", null);
   }
 
+  private static volatile MainActivity shown;
+  /** Band 10 vient d'envoyer des mesures : la page ouverte vient les lire. */
+  static void bandChanged() {
+    MainActivity a = shown;
+    if (a != null) a.runOnUiThread(() -> { if (!a.isDestroyed()) a.band(); });
+  }
+  private void band() { web.evaluateJavascript("window.onBand&&onBand()", null); }
+
   private boolean paused;
-  @Override protected void onPause() { super.onPause(); paused = true; }
+  @Override protected void onPause() { super.onPause(); shown = null; paused = true; }
   @Override protected void onResume() {
     super.onResume();
-    if (paused) notifState();
+    shown = this;
+    if (paused) { notifState(); band(); }
     paused = false;
   }
   private void notifState() { web.evaluateJavascript("window.onNotifState&&onNotifState()", null); }
@@ -75,6 +84,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String launchType() { String type = launchType; launchType = null; return type; }
     @JavascriptInterface public void setReminders(String json, String channel) { Reminders.set(MainActivity.this, json, channel); }
     @JavascriptInterface public void setWidgets(String json) { Widgets.set(MainActivity.this, json); }
+    /** Mesures reçues de Band 10, vide si rien n'est encore arrivé ; null si l'app n'est pas installée. */
+    @JavascriptInterface public String band() { return Band10.installed(MainActivity.this) ? Band10.read(MainActivity.this).toString() : null; }
     @JavascriptInterface public void testReminder(String title, String text, String type, String channel) {
       Reminders.show(MainActivity.this, title, text, type, channel);
     }

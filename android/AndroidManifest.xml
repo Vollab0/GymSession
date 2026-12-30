@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.seances" android:versionCode="21" android:versionName="2.1.9">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.seances" android:versionCode="22" android:versionName="2.2.0">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
   <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+  <queries><package android:name="io.github.vollab0.band"/></queries>
   <application android:label="Gym Session" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="true">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait"
       android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <!-- ouvert aux autres apps, mais Band10.java n'accepte que Band 10 -->
+    <provider android:name=".Band10" android:authorities="app.seances.band10" android:exported="true"/>
     <receiver android:name=".Reminders" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>

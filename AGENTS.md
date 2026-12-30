@@ -49,6 +49,8 @@
 - Calories nettes (en plus du repos) : `MET × poids × durée − métabolisme de base sur cette durée`, arrondies à 5. Ainsi elles s'ajoutent à la dépense du jour sans compter le repos deux fois.
 - MET du Compendium 2024 ; marche et course selon la vitesse avec les équations de l'ACSM. Musculation : 3 minutes par série, repos compris, sans tenir compte du poids soulevé.
 - Dépense du jour : Mifflin-St Jeor × 1,2 à 1,4 selon 5 niveaux de pas (2 000 à 10 000), plus la marche de ces pas, plus le sport. Masquée avant 18 ans. C'est une dépense, jamais un objectif ni un régime.
+- Avec Band 10 (`me.src === 'band'`, choix du profil, visible seulement si l'app Band 10 est installée) : repos (métabolisme de base × 1,1 pour la digestion) + `max(calories actives du bracelet, sport noté)`. Jamais la somme : le propriétaire porte son bracelet pendant le sport. Le chiffre monte donc au fil de la journée. Un jour sans mesure reprend le calcul par pas ; aujourd'hui, une synchro de moins de 6 h vaut « 0 pour l'instant ». Le calcul existe en double : `dayOf` et `measured` (calories.js), `Kcal` et `Band10.today` (Java).
+- `Band10.java` reçoit les mesures par `ContentProvider.call` (`app.seances.band10`, méthode `put`), à chaque synchro du bracelet. Pas de Health Connect (refusé par le propriétaire). Il vérifie le nom et le certificat de l'appelant, ne laisse rien lire, et garde le fichier hors sauvegarde (`getNoBackupFilesDir`) : ces mesures ne doivent pas quitter le téléphone.
 - Cardio : seuls `min` et `km` sont enregistrés, la vitesse est recalculée. Quand la durée change, la dernière valeur saisie (vitesse ou distance) est gardée.
 
 ## Widgets
@@ -72,6 +74,7 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 - `exportFile(nom, texte)` : Android répond par `onExported(ok)`, ou rien si l'utilisateur annule.
 - `importFile()` : Android répond par `onImported(base64)`, ou `null` si le fichier est illisible.
 - `setWidgets(json)` : données des widgets.
+- `band()` : mesures de Band 10 `{synced, days: {'AAAA-MM-JJ': [pas, kcal actives]}}`, `{}` si rien n'est encore arrivé, `null` si l'app n'est pas installée. Android signale un envoi par `onBand()`.
 - `launchType()` renvoie `push`, `pull`, `legs` (séance proposée), `recap`, `recap30`, `kcal`, `add` ou `home`, selon la notification ou le widget touché.
 - `setReminders(json, canal)`, `testReminder(...)`, `notifState()`, `askNotif()` et `openNotifSettings()` : rappels. Android signale un changement d'autorisation par `onNotifState()`.
 - Le bouton retour appelle `appBack()`, qui renvoie `false` quand il faut quitter l'app.
@@ -82,7 +85,7 @@ L'objet JavaScript `window.Android` n'existe que dans l'APK :
 
 - Séance : `{id, d: 'AAAA-MM-JJ', t: 'push'|'pull'|'legs'|'cardio', x: [...], at}`
 - Musculation : `{ex, s: [{r: reps, w: kg}], f}`. Cardio : `{ex, min, km, f}`.
-- `me` : profil `{kg, cm, age, sex: 'h'|'f', steps: 2000|4000|6000|8000|10000}` (la 2.0 enregistrait `act: 0|1|2`, encore lu), absent tant qu'il n'est pas rempli. `meHide` : invitation masquée.
+- `me` : profil `{kg, cm, age, sex: 'h'|'f', steps: 2000|4000|6000|8000|10000, src?: 'band'}` (la 2.0 enregistrait `act: 0|1|2`, encore lu), absent tant qu'il n'est pas rempli. `meHide` : invitation masquée.
 - `f` : 1 Facile, 2 Bon poids, 3 Dur.
 - `custom` : exercices créés par l'utilisateur ou par un import. `m: [[principaux], [secondaires]]` seulement si l'utilisateur a choisi les muscles, sinon ils sont devinés d'après le nom.
 

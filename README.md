@@ -36,7 +36,8 @@ to type is the name of an exercise that is not in the list yet.
 - **Four home screen widgets**: the muscles worked over the last 7 or 30 days, the next suggested session, your week day by day
   with a button to add a session, and a small one with the calories of the day. Long press the home screen, then Widgets, then Gym Session.
 - **Calories**: an estimate per exercise, per session and per day, from your weight, height, age and sex. The day view adds
-  what your body burns without exercise, based on your usual number of steps.
+  what your body burns without exercise, based on your usual number of steps or, with a Xiaomi Smart Band 10, on what the band measured:
+  the author's Band 10 app hands it over directly, on the phone. The choice appears in the profile when that app is installed.
 - **Speed and distance**: for cardio, enter either one with the duration and the other is worked out.
 - **How it felt**: easy, right weight or hard. After an "easy", the app suggests a heavier weight next time.
 - **62 exercises** sorted by Push, Pull, Legs and Cardio, plus your own. For yours, the muscles are guessed from the name
@@ -101,7 +102,7 @@ can also be written by hand. The app shows what it found before importing and sk
 | [`app/`](app/) | The whole interface in plain HTML, CSS and JavaScript: no framework, no dependency |
 | [`android/`](android/) | Three Java classes: the activity (WebView, storage, file picker, back button), the reminders and the widgets |
 | [`android/build.sh`](android/build.sh) | Builds and signs the APK with the Android SDK tools alone, without Gradle |
-| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles, reminders, calories |
+| [`tests/`](tests/) | Playwright tests: CSV round trip, import, touch gestures, translations, muscles, reminders, calories, Band 10 |
 
 To try the interface without a phone, open `app/index.html` in a browser.
 

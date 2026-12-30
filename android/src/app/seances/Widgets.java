@@ -224,9 +224,12 @@ public abstract class Widgets extends AppWidgetProvider {
       JSONObject k = d.optJSONObject("kc");
       String text = "?"; // profil pas encore rempli
       if (k != null) {
-        int n = k.getInt("base");
+        int sport = 0;
         JSONArray s = d.getJSONArray("s");
-        for (int i = 0; i < s.length(); i++) if (ago(s.getJSONObject(i).getString("d")) == 0) n += s.getJSONObject(i).optInt("k");
+        for (int i = 0; i < s.length(); i++) if (ago(s.getJSONObject(i).getString("d")) == 0) sport += s.getJSONObject(i).optInt("k");
+        // avec Band 10 : repos + activité mesurée, sport déjà compris (même calcul que dayOf dans calories.js)
+        int rest = k.optInt("rest"), active = rest > 0 ? Band10.today(c) : -1;
+        int n = active < 0 ? k.getInt("base") + sport : rest + Math.max(active, sport);
         text = n < 1000 ? "" + n : n / 1000 + k.getString("sep") + String.format(Locale.ROOT, "%03d", n % 1000);
       }
       String shown = text, word = d.optString("cal", "calories");
@@ -293,10 +296,13 @@ public abstract class Widgets extends AppWidgetProvider {
   }
 
   /** Redessine tous les widgets posés. */
-  static void refresh(Context c) {
+  static void refresh(Context c) { refresh(c, ALL); }
+  /** Band 10 a envoyé des mesures : les autres widgets n'en dépendent pas. */
+  static void refreshKcal(Context c) { refresh(c, Kcal.class); }
+  private static void refresh(Context c, Class<?>... which) {
     AppWidgetManager m = AppWidgetManager.getInstance(c);
     if (m == null) return;
-    for (Class<?> k : ALL) {
+    for (Class<?> k : which) {
       int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
       if (ids.length > 0) c.sendBroadcast(new Intent(c, k).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids));
     }

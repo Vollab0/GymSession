@@ -325,5 +325,5 @@ function impSheet(el,{r}){
   el.querySelector('.cta').onclick=()=>{if(!n)return back();
     const old=JSON.stringify(db);db.custom.push(...r.custom);db.sessions=db.sessions.concat(r.neu);save();filter='';stack=[{v:'home'}];render();
     toast(t('importedN',{n}),()=>{db=JSON.parse(old);save();render()})}}
-render();
+readBand();render();
 sync();window.onLaunch=()=>{const ty=N&&N.launchType&&N.launchType();if(ty)onSuggest(ty)};onLaunch();
