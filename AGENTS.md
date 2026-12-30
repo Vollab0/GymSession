@@ -109,7 +109,7 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 ## Lancer les tests
 
     pip install playwright && playwright install chromium
-    cd tests && mkdir -p sortie && python3 1_csv.py && python3 2_import_apk.py && python3 3_gestes.py && python3 4_langues.py && python3 5_muscles.py && python3 6_rappels.py && python3 7_calories.py
+    bash tests/tout.sh
 
 `2_import_apk.py` utilise des fichiers créés par `1_csv.py`. Ces tests simulent la partie Android ; l'APK se vérifie sur un téléphone.
 
@@ -119,3 +119,4 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 2. Si l'interface a changé, lancer `python3 tests/captures.py` ; si les widgets ont changé, `python3 tests/image_widgets.py`.
 3. Construire et signer l'APK.
 4. Copier l'APK dans `download/GymSession.apk` (le lien du README pointe dessus) et mettre à jour le numéro de version dans le README.
+5. Pousser sur `main` : `.github/workflows/release.yml` relance les tests, reconstruit et signe l'APK, puis crée la release `vX.Y.Z` si elle n'existe pas encore. La clé et son mot de passe sont dans les secrets du dépôt `KEYSTORE_BASE64` et `KEYPASS` ; ne jamais les afficher ni les passer à l'étape des tests. Les messages de commit servent de liste des nouveautés : les écrire en anglais, pour le public.

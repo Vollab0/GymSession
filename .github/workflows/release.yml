@@ -1,0 +1,88 @@
+# Publie une release quand la version du manifeste change sur main :
+# tests, construction, signature, puis page « Release » avec l'APK.
+# Secrets du dépôt : KEYSTORE_BASE64 (seances.jks en base64) et KEYPASS (son mot de passe).
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.v.outputs.name }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP 'android:versionName="\K[0-9.]+' android/AndroidManifest.xml)
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+          # liste complète, pour ne pas confondre « absente » et « GitHub injoignable »
+          TAGS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$V" <<< "$TAGS"; then echo "La version $V est déjà publiée."; echo "new=false" >> "$GITHUB_OUTPUT"
+          else echo "Nouvelle version : $V"; echo "new=true" >> "$GITHUB_OUTPUT"; fi
+
+  tests: # sans accès à la clé : cette étape installe des paquets extérieurs
+    needs: version
+    if: needs.version.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - run: |
+          python3 -m venv /tmp/venv && . /tmp/venv/bin/activate
+          pip install -q playwright && playwright install --with-deps chromium
+          bash tests/tout.sh
+
+  release:
+    needs: [version, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with: { distribution: temurin, java-version: '17' }
+      - name: Outils Android
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.1" "platforms;android-34" > /dev/null
+          test -d "$ANDROID_HOME/build-tools/35.0.1" && test -d "$ANDROID_HOME/platforms/android-34"
+      - name: Construire et signer
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYPASS: ${{ secrets.KEYPASS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYPASS" ]; then
+            echo "::error::Il manque un secret : ajouter KEYSTORE_BASE64 et KEYPASS dans Settings > Secrets and variables > Actions, puis relancer."; exit 1; fi
+          export KEYSTORE="$RUNNER_TEMP/cle.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          (umask 077; base64 -di <<< "$KEYSTORE_BASE64" > "$KEYSTORE")
+          unset KEYSTORE_BASE64
+          bash android/build.sh | tee "$RUNNER_TEMP/signature.txt"
+          # empreinte publique de la clé d'origine : avec une autre clé, Android refuserait la mise à jour
+          grep -q 8c0b7150cedd2f3a4340ba418e544919074dcd17c43edd3576856c5bbadd4301 "$RUNNER_TEMP/signature.txt" || { echo "::error::Ce n'est pas la clé d'origine."; exit 1; }
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.name }}
+        run: |
+          LAST=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          { echo "Download **GymSession.apk** below and open it on your phone (Android 8 or later). Installing over an older version keeps your sessions."
+            if [ -n "$LAST" ]; then echo; echo "## Changes since $LAST"; echo; git log --no-merges --format='- %s' "$LAST..HEAD"; fi; } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$V" android/GymSession.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Gym Session $V" --notes-file "$RUNNER_TEMP/notes.md"

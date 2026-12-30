@@ -3,7 +3,8 @@
 # Variables : ANDROID_HOME, KEYSTORE (conserver ce fichier : les mises à jour exigent la même clé), KEYPASS
 set -euo pipefail
 cd "$(dirname "$0")"
-BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+BT="$ANDROID_HOME/build-tools/35.0.1" # version testée, sinon la plus récente
+[ -d "$BT" ] || BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 JAR=$(ls "$ANDROID_HOME"/platforms/android-3[4-9]*/android.jar | sort -V | head -1)
 : "${KEYSTORE:?}" "${KEYPASS:?}"; export KEYPASS
 rm -rf out assets GymSession.apk; mkdir -p out/{gen,classes,dex}; cp -r ../app assets

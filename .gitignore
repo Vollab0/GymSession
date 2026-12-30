@@ -3,6 +3,7 @@
 *.keystore
 motdepasse.txt
 Cle*
+KEYSTORE_BASE64*
 
 android/assets/
 android/out/
