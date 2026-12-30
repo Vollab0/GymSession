@@ -8,7 +8,6 @@ KEYSTORE_BASE64*
 android/assets/
 android/out/
 *.apk
-!download/GymSession.apk
 *.idsig
 tests/sortie/
 tests/*.csv

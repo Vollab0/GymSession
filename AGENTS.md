@@ -20,7 +20,6 @@
   - `app.js` : écrans, gestes, export et import CSV.
   - `style.css`, `archivo.woff2` (police Archivo).
 - `android/` : enveloppe native minimale (une activité Java avec une WebView, `Reminders.java` pour les notifications, `Widgets.java` pour les widgets), sans Gradle ni AndroidX.
-- `download/` : APK 2.1.9, gardé pour les anciens liens. Le README pointe maintenant sur la dernière release GitHub ; ne plus mettre ce dossier à jour.
 - `tests/` : tests Playwright (Python), `captures.py`, qui refait les captures du README, et `image_widgets.py`, qui refait l'image des widgets.
 
 `app/index.html` s'ouvre directement dans un navigateur pour essayer l'interface.
@@ -117,4 +116,4 @@ Il faut un JDK 11 ou plus, `zip`, et dans le SDK Android `build-tools` (testé a
 
 1. Lancer les tests, puis augmenter la version dans le manifeste.
 2. Si l'interface a changé, lancer `python3 tests/captures.py` ; si les widgets ont changé, `python3 tests/image_widgets.py`.
-3. Pousser sur `main` : `.github/workflows/release.yml` relance les tests, reconstruit et signe l'APK, puis crée la release `vX.Y.Z` si elle n'existe pas encore. La clé et son mot de passe sont dans les secrets du dépôt `KEYSTORE_BASE64` et `KEYPASS` ; ne jamais les afficher ni les passer à l'étape des tests. Les messages de commit servent de liste des nouveautés : les écrire en anglais, pour le public.
+3. Pousser sur `main` : (l'APK n'est jamais mis dans le dépôt, il est seulement dans les releases) `.github/workflows/release.yml` relance les tests, reconstruit et signe l'APK, puis crée la release `vX.Y.Z` si elle n'existe pas encore. La clé et son mot de passe sont dans les secrets du dépôt `KEYSTORE_BASE64` et `KEYPASS` ; ne jamais les afficher ni les passer à l'étape des tests. Les messages de commit servent de liste des nouveautés : les écrire en anglais, pour le public.
