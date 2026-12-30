@@ -56,12 +56,13 @@
 
 - Quatre widgets natifs dans `Widgets.java` : `Muscles`, `Next` (séance proposée), `Week`, `Kcal` (dépense du jour, sport compris : seulement le nombre, le mot « calories » dessous et une grande flamme à droite, sur un fond « verre » translucide, d'après une image fournie par le propriétaire). Mises en page `res/layout/w_*.xml`, dont le contenu par défaut sert d'aperçu dans le sélecteur.
 - `widgetData()` (coach.js) envoie les séances récentes et les textes déjà traduits à chaque enregistrement. Android ne calcule que ce qui dépend du jour et redessine à minuit.
-- `Muscles` et `Kcal` : fond « verre » (`w_glass`), transparent à 15 % à la demande du propriétaire, textes secondaires en `w_glass_mute`, d'après des images fournies par le propriétaire.
+- Les quatre widgets partagent le même style : fond « verre » (`w_glass`), transparent à 15 % à la demande du propriétaire, textes secondaires en `w_glass_mute`, d'après des images fournies par le propriétaire.
 - `Muscles` : période (7 ou 30 jours) gardée par widget, dans les préférences `p<id>`. Les deux corps sont dessinés d'avance ; le choix ne fait qu'une mise à jour partielle, pour garder les animations. Depuis Android 12, le choix est un `Switch` (`layout-v31`) dont la pastille glisse ; avant, deux textes. Garder les deux mises en page identiques. Dans le widget, contrairement à l'app : couleurs pleines et vives, sans halo ni intensité selon le volume, avec un contour clair (choix du propriétaire, pour la lisibilité).
-- `Next` : fond neutre comme l'app (jamais un aplat de couleur, refusé par le propriétaire), sans corps ; la couleur du type ne sert qu'au titre, aux repères et à la flèche ; les lignes se partagent la hauteur.
+- `Next` et `Week` : titre et nombre dessinés dans la police de l'app (`title()`), bouton rond à contour plein et intérieur translucide, comme la flamme.
+- `Next` : fond neutre (jamais un aplat de couleur, refusé par le propriétaire), sans corps ; la couleur du type ne sert qu'au titre, aux repères et à la flèche ; les lignes se partagent la hauteur.
 - Les textes du sélecteur et des aperçus sont dans `res/values*/strings.xml`, en 6 langues.
 - `node android/corps.mjs` régénère les `corps_*.xml` si `body.js` change ; `python3 android/apercus.py` refait les images d'aperçu.
-- `Kcal` dessine le texte avec `res/font/chiffres.ttf` et `mot.ttf`, extraits de la police de l'app par `python3 android/police.py` (mot « calories » dans les 6 langues, à compléter si on ajoute une langue). `python3 android/flamme.py` refait la flamme. Android ne permet pas à un widget de flouter le fond d'écran.
+- `Kcal` dessine le texte avec `res/font/chiffres.ttf` et `mot.ttf`, extraits de la police de l'app par `python3 android/police.py` (chiffres, Push, Pull, Legs, et le mot « calories » dans les 6 langues, à compléter si on ajoute une langue). `python3 android/flamme.py` refait la flamme. Android ne permet pas à un widget de flouter le fond d'écran.
 - Une mise en page de widget n'accepte que certaines vues (pas de `Space` ni de `View`). Les erreurs sortent dans logcat sous `GymSession`.
 
 ## Lien entre l'interface et Android

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w_bg" android:padding="14dp">
-<TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/w_open" android:textSize="14sp" android:textColor="@color/w_mute"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/w_glass" android:foreground="@drawable/w_glass_edge" android:clipToOutline="true" android:padding="14dp">
+<TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/w_open" android:textSize="14sp" android:textColor="@color/w_glass_mute"/>
 </LinearLayout>

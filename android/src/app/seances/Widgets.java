@@ -130,9 +130,9 @@ public abstract class Widgets extends AppWidgetProvider {
       boolean push = type.equals("push"), pull = type.equals("pull");
       int tick = push ? R.drawable.w_tick_push : pull ? R.drawable.w_tick_pull : R.drawable.w_tick_legs;
       v.setInt(R.id.go, "setBackgroundResource", push ? R.drawable.w_go_push : pull ? R.drawable.w_go_pull : R.drawable.w_go_legs);
-      if (Build.VERSION.SDK_INT >= 31) v.setColorInt(R.id.title, "setTextColor", color(type, false), color(type, true));
-      else v.setTextColor(R.id.title, color(type, dark(c)));
-      v.setTextViewText(R.id.title, p.getString("name"));
+      String name = p.getString("name");
+      image(c, v, R.id.title, dark -> title(c, name, color(type, dark), true));
+      v.setContentDescription(R.id.title, name);
       v.setTextViewText(R.id.since, p.isNull("last") ? p.getString("s0") : count(p, "s", (int) Math.max(0, ago(p.getString("last")))));
       JSONArray x = p.getJSONArray("x");
       // l'en-tête et les marges prennent environ 92 dp, une ligne au moins 30
@@ -142,10 +142,10 @@ public abstract class Widgets extends AppWidgetProvider {
         show(v, ROWS[i], i < room);
         if (i >= x.length()) continue;
         JSONArray e = x.optJSONArray(i); // une simple chaîne dans les données d'avant la 1.8
-        String name = e == null ? x.getString(i) : e.getString(0);
-        all.append(i > 0 ? ", " : "").append(name);
+        String ex = e == null ? x.getString(i) : e.getString(0);
+        all.append(i > 0 ? ", " : "").append(ex);
         v.setInt(TICKS[i], "setBackgroundResource", tick);
-        v.setTextViewText(NAMES[i], name);
+        v.setTextViewText(NAMES[i], ex);
         v.setTextViewText(DETAILS[i], e == null || w < 200 ? "" : e.getString(1));
       }
       v.setTextViewText(R.id.all, all);
@@ -174,7 +174,13 @@ public abstract class Widgets extends AppWidgetProvider {
       // dessin aux proportions de la place restante : marges, bouton, titre et jours retirés
       int bw = Math.max(120, w - 82), bh = Math.max(24, h - (h >= 100 ? 78 : 48));
       image(c, v, R.id.body, dark -> bar(week, dark, bw, bh));
-      v.setTextViewText(R.id.title, count(d, "w", n));
+      // le nombre en grand dans la police de l'app, puis le reste de la phrase
+      String text = count(d, "w", n), num = String.valueOf(n);
+      boolean lead = text.startsWith(num + " ");
+      show(v, R.id.num, lead);
+      if (lead) image(c, v, R.id.num, dark -> title(c, num, dark ? 0xffffffff : 0xff16181d, false));
+      v.setTextViewText(R.id.title, lead ? text.substring(num.length() + 1) : text);
+      v.setContentDescription(R.id.head, text);
       show(v, R.id.head, h >= 100);
       JSONArray names = d.getJSONArray("wd");
       for (int i = 0; i < 7; i++) {
@@ -194,7 +200,7 @@ public abstract class Widgets extends AppWidgetProvider {
       Canvas g = new Canvas(b);
       g.scale(3, 3);
       Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-      p.setColor(dark ? 0xff5a606c : 0xffa9afba);
+      p.setColor(dark ? 0x40ffffff : 0x2e000000);
       float mid = h / 2f, day = w / 7f, tall = Math.min(h, 76);
       g.drawRoundRect(0, mid - 2.5f, w, mid + 2.5f, 2.5f, 2.5f, p);
       for (int i = 0; i < 7; i++) {
@@ -318,21 +324,27 @@ public abstract class Widgets extends AppWidgetProvider {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
   }
 
+  /** Les mêmes couleurs vives que dans res/values et values-night (widgets.xml), plus le vert du cardio. */
   private static int color(String type, boolean dark) {
-    switch (type) {
-      case "push": return dark ? 0xffff6259 : 0xfff4574e;
-      case "pull": return dark ? 0xff5b9bff : 0xff4a8df5;
-      case "legs": return dark ? 0xfff7c331 : 0xffeeb51c;
-      default: return dark ? 0xff4ec67f : 0xff38b36b;
-    }
-  }
-
-  private static int vivid(String type, boolean dark) {
     switch (type) {
       case "push": return dark ? 0xffff4d42 : 0xfff2382d;
       case "pull": return dark ? 0xff3fa9ff : 0xff1f86f5;
-      default: return dark ? 0xffffc02b : 0xffffb000;
+      case "legs": return dark ? 0xffffc02b : 0xffffb000;
+      default: return dark ? 0xff45d483 : 0xff22a85a;
     }
+  }
+
+  /** Un titre ou un nombre dans la police de l'app, cadré au plus juste ; « deep » garde la place des lettres qui descendent. */
+  private static Bitmap title(Context c, String text, int color, boolean deep) {
+    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    p.setTypeface(c.getResources().getFont(R.font.chiffres));
+    p.setTextSize(120);
+    p.setColor(color);
+    Rect r = new Rect();
+    p.getTextBounds("0", 0, 1, r);
+    Bitmap b = Bitmap.createBitmap((int) Math.ceil(p.measureText(text)) + 4, r.height() + (deep ? 30 : 2), Bitmap.Config.ARGB_8888);
+    new Canvas(b).drawText(text, 0, 1 - r.top, p);
+    return b;
   }
 
   private static void add(Map<String, Double> vol, JSONObject v) throws JSONException {
@@ -370,7 +382,7 @@ public abstract class Widgets extends AppWidgetProvider {
         if (!vol.containsKey(m)) { part(c, g, side, m, grey, x); continue; }
         Bitmap layer = layers.get(type);
         if (layer == null) layers.put(type, layer = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888));
-        part(c, new Canvas(layer), side, m, vivid(type, dark), x);
+        part(c, new Canvas(layer), side, m, color(type, dark), x);
       }
     }
     // muscles épaissis d'un pixel tout autour, pour affiner les traits sombres entre eux
