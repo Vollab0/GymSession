@@ -3,8 +3,8 @@
 **GymSession** is an Android app for logging gym sessions **by tapping instead of typing**. Pick the exercise,
 the sets, the reps and the weight; next time, everything is already filled in.
 
-**[⬇ Download the APK](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk)**
-(version 2.1.9, Android 8 or later, about 510 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
+**[⬇ Download the APK](https://github.com/Vollab0/GymSession/releases/latest/download/GymSession.apk)**
+([latest release](https://github.com/Vollab0/GymSession/releases/latest), Android 8 or later, about 500 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: list of sessions, each with a loaded barbell showing its exercises" width="260">
@@ -71,7 +71,7 @@ to type is the name of an exercise that is not in the list yet.
 
 ## Install
 
-1. On your phone, download [`GymSession.apk`](https://github.com/Vollab0/GymSession/raw/main/download/GymSession.apk).
+1. On your phone, download [`GymSession.apk`](https://github.com/Vollab0/GymSession/releases/latest/download/GymSession.apk).
 2. Open it and allow your browser to install apps when Android asks. Play Protect may show a warning,
    because the app is not on the Play Store.
 3. To update, install the new version over the old one: your sessions are kept.
